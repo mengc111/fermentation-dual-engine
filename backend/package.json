@@ -1,0 +1,16 @@
+{
+  "name": "micro-mining-sync-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微生物资源智能挖掘双引擎平台 · 轻量同步后端（零第三方依赖）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "lan": "node start-lan.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
