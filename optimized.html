@@ -761,6 +761,376 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 .card:has(> .result-zone:empty):not(:has(> .fields)):not(:has(> .btn-row)) { display: none; }
 
 </style>
+<style id="ux-plain">
+/* ==========================================================================
+   UX v2 · 面向普通用户的舒适界面（在原有设计系统之后覆盖）
+   目标：浅色默认、语言直白、层级清楚、高级内容折叠、触控与阅读更舒适
+   ========================================================================== */
+:root {
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-xs: 12px; --text-sm: 13.5px; --text-base: 15px;
+  --text-md: 17px; --text-lg: 21px; --text-xl: 28px; --text-2xl: 36px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 22px;
+  --leading-normal: 1.7; --leading-relaxed: 1.85;
+}
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #0c1322;
+  --bg-grad-1: rgba(94, 163, 255, .10);
+  --bg-grad-2: rgba(167, 139, 250, .08);
+  --surface-1: #121b2e;
+  --surface-2: #0f1728;
+  --surface-solid: #131d31;
+  --surface-hover: rgba(255, 255, 255, .05);
+  --border: rgba(148, 170, 205, .18);
+  --border-strong: rgba(148, 170, 205, .34);
+  --text-primary: #eef3fb;
+  --text-secondary: #a9b6cc;
+  --text-disabled: #73829b;
+  --primary: #5b9dff;
+  --primary-strong: #3b7bed;
+  --primary-soft: rgba(91, 157, 255, .13);
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, .12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, .12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, .12);
+  --purple: #a78bfa;
+  --cyan: #38d6c5;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28), 0 4px 14px rgba(0, 0, 0, .22);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, .4);
+  --shadow-glow: 0 6px 20px rgba(91, 157, 255, .22);
+  --grid-line: rgba(255, 255, 255, .06);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f3f6f5;
+  --bg-grad-1: rgba(15, 118, 110, .09);
+  --bg-grad-2: rgba(37, 99, 235, .05);
+  --surface-1: #ffffff;
+  --surface-2: #f6f8f9;
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(15, 118, 110, .045);
+  --border: #e2e9e8;
+  --border-strong: #c8d5d3;
+  --text-primary: #172033;
+  --text-secondary: #52606e;
+  --text-disabled: #7c8b94;
+  --primary: #0f766e;
+  --primary-strong: #0b5f59;
+  --primary-soft: rgba(15, 118, 110, .09);
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, .09);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, .09);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, .08);
+  --purple: #6d28d9;
+  --cyan: #0e7490;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, .09);
+  --shadow-glow: 0 6px 18px rgba(15, 118, 110, .18);
+  --grid-line: rgba(15, 23, 42, .055);
+}
+body { font-size: var(--text-base); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body::before {
+  background:
+    radial-gradient(900px 480px at 8% -6%, var(--bg-grad-1), transparent 60%),
+    radial-gradient(800px 460px at 100% 0%, var(--bg-grad-2), transparent 58%);
+}
+.desc { font-size: var(--text-sm); line-height: 1.65; margin-top: 4px; }
+.hint { font-size: var(--text-xs); line-height: 1.7; }
+.muted { font-size: var(--text-xs); }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  padding: 11px 28px; gap: 14px;
+  background: color-mix(in srgb, var(--surface-1) 93%, transparent);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .02);
+}
+.brand-mark { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), #2f9e8f); box-shadow: none; }
+[data-theme="dark"] .brand-mark { background: linear-gradient(135deg, #3b7bed, #7c3aed); }
+.brand-mark svg { width: 21px; height: 21px; }
+.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.brand p { font-size: 12.5px; margin-top: 2px; }
+.top-actions { gap: 9px; }
+.sys-status { font-size: 12.5px; font-weight: 500; padding: 6px 12px; border-color: color-mix(in srgb, var(--success) 45%, transparent); background: var(--success-soft); }
+.theme-toggle, .icon-btn {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--surface-1); border: 1px solid var(--border); color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; transition: all var(--transition-fast);
+}
+.theme-toggle:hover, .icon-btn:hover { color: var(--primary); border-color: var(--primary); transform: none; }
+.theme-toggle svg { width: 19px; height: 19px; }
+.icon-btn svg { width: 20px; height: 20px; }
+.mode-switch { padding: 3px; background: var(--surface-2); border-color: var(--border); }
+.mode-switch button { font-size: 12.5px; padding: 7px 12px; min-height: 32px; }
+.mode-switch button.active { box-shadow: none; }
+
+/* ---------- 主导航（5 组）+ 二级子导航 ---------- */
+#nav {
+  position: sticky; top: var(--topbar-h, 65px); z-index: 20; display: block; padding: 0;
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+}
+.main-tabs { max-width: 1120px; margin: 0 auto; display: flex; align-items: flex-end; gap: 2px; padding: 6px 20px 0; }
+.nav-main-btn {
+  display: inline-flex; align-items: center; gap: 8px; position: relative;
+  padding: 10px 15px 12px; min-height: 46px; border: 0; border-radius: 10px 10px 0 0;
+  background: transparent; color: var(--text-secondary);
+  font: 500 15px/1.2 var(--font-sans); cursor: pointer; white-space: nowrap;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.nav-main-btn svg { width: 17px; height: 17px; }
+.nav-main-btn:hover { color: var(--text-primary); background: var(--surface-hover); }
+.nav-main-btn.active { color: var(--primary); font-weight: 600; background: var(--primary-soft); }
+.nav-main-btn.active::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.subnav {
+  max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: 9px 20px 11px; border-top: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+}
+.subnav::-webkit-scrollbar { display: none; }
+.subnav[hidden] { display: none; }
+.subnav-title { font-size: 12.5px; color: var(--text-disabled); margin-right: 4px; white-space: nowrap; }
+.sub-group { display: flex; gap: 6px; }
+.sub-group[hidden] { display: none; }
+.sub-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; min-height: 36px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1);
+  color: var(--text-secondary); font: 500 13.5px/1.2 var(--font-sans); cursor: pointer; white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+.sub-btn:hover { border-color: var(--primary); color: var(--primary); }
+.sub-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.sub-btn .sn { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 700; }
+.sub-btn .code { font-size: 11px; opacity: .72; font-weight: 500; }
+
+/* ---------- 主区域与卡片 ---------- */
+main { max-width: 1120px; padding: 24px 24px 64px; }
+.card {
+  padding: 22px 24px 24px; margin-bottom: 18px;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); backdrop-filter: none;
+}
+.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.card-head { align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.card-head h2 { font-size: 18px; line-height: 1.4; }
+.icon-box { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--primary-soft); }
+.icon-box svg { width: 20px; height: 20px; }
+.card.reference { opacity: 1; }
+
+/* ---------- 表单与按钮 ---------- */
+.fields { gap: 16px 18px; margin-bottom: 16px; }
+.field label { font-size: 13.5px; margin-bottom: 6px; }
+input, select, textarea {
+  min-height: 44px; padding: 9px 12px; font-size: 15px;
+  background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 10px;
+}
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { background: var(--surface-2); }
+input::placeholder, textarea::placeholder { color: var(--text-disabled); }
+input:hover, select:hover, textarea:hover { border-color: var(--primary); }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.btn-primary, .btn-secondary, .btn-ghost { border-radius: 10px; font-weight: 600; padding: 10px 18px; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: none; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-strong); border-color: var(--primary-strong); filter: none; transform: none; box-shadow: var(--shadow-sm); }
+.btn-primary:active:not(:disabled) { transform: translateY(1px); }
+.btn-secondary { background: var(--surface-1); border: 1px solid var(--border-strong); color: var(--text-primary); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.btn-ghost { border: 1px dashed var(--border-strong); color: var(--text-secondary); background: transparent; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.btn-lg { min-height: 50px; padding: 12px 24px; font-size: 16px; border-radius: 12px; }
+.btn-row { gap: 10px; margin-top: 10px; }
+.notice { font-size: 13px; line-height: 1.7; border-left-color: var(--primary); }
+.tag, .mono { font-size: inherit; }
+
+/* ---------- 本页指南 ---------- */
+.page-guide {
+  display: flex; gap: 14px; margin-bottom: 18px; padding: 16px 20px;
+  border-radius: var(--radius-lg); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  background: linear-gradient(135deg, var(--primary-soft), var(--surface-1) 72%);
+}
+.pg-mark { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border); color: var(--primary); }
+.pg-mark svg { width: 19px; height: 19px; }
+.pg-body { min-width: 0; }
+.pg-kicker { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--primary); }
+.page-guide h3 { font-size: 17px; margin: 2px 0 4px; line-height: 1.45; }
+.page-guide p { font-size: 14.5px; color: var(--text-secondary); line-height: 1.75; }
+.pg-steps { margin: 8px 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.9; }
+.pg-steps li::marker { color: var(--primary); font-weight: 700; }
+.pg-steps b { color: var(--text-primary); font-weight: 600; }
+
+/* ---------- 代号小标签（保留专业映射，但不抢眼） ---------- */
+.tech-tag {
+  display: inline-block; margin-left: 7px; padding: 1px 7px; vertical-align: 2px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .3px; white-space: nowrap; cursor: help;
+  color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+}
+
+/* ---------- 首页：新 Hero 与步骤 ---------- */
+.home-hero {
+  display: grid; grid-template-columns: 1.2fr .85fr; gap: 28px; align-items: center;
+  padding: 30px 32px; margin-bottom: 18px; border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: linear-gradient(140deg, var(--surface-1), color-mix(in srgb, var(--primary-soft) 75%, var(--surface-1)));
+  box-shadow: var(--shadow-sm);
+}
+.home-hero .eyebrow { font-size: 12px; letter-spacing: 2px; }
+.home-hero h2 { font-size: clamp(24px, 3vw, 33px); line-height: 1.32; margin: 10px 0 12px; font-weight: 700; letter-spacing: .2px; }
+.home-hero h2 span { color: var(--primary); }
+.home-hero p { font-size: 15.5px; line-height: 1.85; color: var(--text-secondary); max-width: 560px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hh-note { font-size: 12.5px !important; color: var(--text-disabled) !important; margin-top: 12px; line-height: 1.6 !important; }
+.hh-flow { display: flex; flex-direction: column; gap: 8px; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; }
+.hh-step {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px;
+  border-radius: 12px; background: var(--surface-2); border: 1px solid transparent;
+  text-align: left; font: inherit; color: var(--text-primary); cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.hh-step:hover { border-color: var(--primary); background: var(--surface-1); }
+.hh-step i { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-style: normal; font-size: 13px; font-weight: 700; }
+.hh-step b { display: block; font-size: 14.5px; line-height: 1.35; }
+.hh-step small { display: block; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+
+/* ---------- 首页：进度引导 ---------- */
+.guide-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.g-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.g-card .gc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-card .gc-step { font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: .5px; }
+.g-card h4 { font-size: 15px; margin: 0; font-weight: 600; line-height: 1.45; }
+.g-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; flex: 1; }
+.g-card .gc-go { align-self: flex-start; border: 0; background: transparent; color: var(--primary); font: 600 13.5px var(--font-sans); padding: 3px 0; cursor: pointer; }
+.g-card .gc-go:hover { text-decoration: underline; }
+.g-card.done { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); background: color-mix(in srgb, var(--success) 6%, var(--surface-2)); }
+.g-card.cur { border-color: var(--primary); background: var(--surface-1); box-shadow: 0 0 0 3px var(--primary-soft); }
+.g-pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); background: var(--surface-1); white-space: nowrap; }
+.g-pill.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: var(--success-soft); }
+.g-pill.now { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+.next-action {
+  margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: var(--radius-md); background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.next-action p { font-size: 14.5px; margin: 0; line-height: 1.65; }
+.next-action p b { color: var(--primary); }
+
+/* ---------- 首页：结果速读 ---------- */
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+.sum-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface-2); min-width: 0; }
+.sum-card .sl { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+.sum-card .sv { display: block; font-size: 26px; font-weight: 700; line-height: 1.3; margin: 4px 0 2px; color: var(--text-primary); word-break: break-word; }
+.sum-card .sv small { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+.sum-card .sd { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.sum-card.accent { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); background: var(--primary-soft); }
+.sum-card.accent .sv { color: var(--primary); }
+.sum-card.good .sv { color: var(--success); }
+.sum-card.warn .sv { color: var(--warning); }
+.sum-card.bad .sv { color: var(--danger); }
+.sum-sentence { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-2); border-left: 3px solid var(--primary); font-size: 14.5px; line-height: 1.85; color: var(--text-primary); }
+.sum-sentence b { color: var(--primary); }
+
+/* ---------- 折叠面板（高级/参考内容） ---------- */
+details.fold { padding: 0; overflow: hidden; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 18px 24px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary .fold-title { flex: 1; min-width: 0; }
+details.fold > summary b { display: block; font-size: 16px; font-weight: 600; line-height: 1.45; }
+details.fold > summary small { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.6; }
+details.fold > summary .fold-chev { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); color: var(--text-secondary); transition: transform var(--transition-normal); }
+details.fold > summary .fold-chev svg { width: 15px; height: 15px; transition: transform var(--transition-normal); }
+details.fold[open] > summary .fold-chev svg { transform: rotate(180deg); }
+details.fold > summary:hover b { color: var(--primary); }
+.fold-body { padding: 0 24px 22px; }
+.fold-body > .card { box-shadow: none; }
+.fold-body > .card:last-child { margin-bottom: 0; }
+details.adv { margin: 4px 0 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--surface-2); }
+details.adv > summary { list-style: none; cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+details.adv > summary::-webkit-details-marker { display: none; }
+details.adv > summary::before { content: '▸'; color: var(--primary); display: inline-block; transition: transform var(--transition-fast); }
+details.adv[open] > summary::before { transform: rotate(90deg); }
+details.adv > summary small { font-weight: 400; color: var(--text-disabled); font-size: 12.5px; }
+details.adv > summary:hover { color: var(--primary); }
+.adv-body { padding: 4px 14px 12px; }
+details.adv .fields { margin-bottom: 8px; }
+details.adv .field label { font-size: 13px; }
+
+/* 原有 A 模块的参数分组：统一成折叠样式 */
+details.param-group { border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-md); padding: 0; margin-bottom: 10px; }
+details.param-group > summary { padding: 12px 14px; font-size: 14px; gap: 8px; }
+details.param-group > .fields { padding: 0 14px 12px; margin-top: 2px; margin-bottom: 6px; }
+
+/* ---------- 帮助弹窗 ---------- */
+.help-overlay { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 20px; background: rgba(10, 20, 25, .5); backdrop-filter: blur(3px); }
+.help-overlay[hidden] { display: none; }
+.help-dialog { width: min(780px, 100%); max-height: min(88vh, 880px); display: flex; flex-direction: column; overflow: hidden; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); animation: fadeUp var(--transition-slow) both; }
+.help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 26px 14px; border-bottom: 1px solid var(--border); }
+.help-head h2 { font-size: 22px; line-height: 1.4; margin-top: 2px; }
+.help-body { padding: 18px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+.help-body h3 { font-size: 15.5px; margin-bottom: 6px; }
+.help-body p, .help-steps { font-size: 14.5px; line-height: 1.85; color: var(--text-secondary); }
+.help-steps { padding-left: 20px; }
+.help-steps li { margin-bottom: 4px; }
+.help-steps li::marker { color: var(--primary); font-weight: 700; }
+.help-steps b { color: var(--text-primary); }
+.glossary { width: 100%; border-collapse: collapse; font-size: 14px; }
+.glossary th, .glossary td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid-line); vertical-align: top; line-height: 1.6; }
+.glossary th { width: 34%; font-weight: 600; color: var(--text-primary); }
+.glossary td { color: var(--text-secondary); }
+.glossary tr:last-child th, .glossary tr:last-child td { border-bottom: none; }
+.help-foot { padding: 14px 26px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* 页面跳转时的轻量焦点提示（无 JS 亦可） */
+section:focus { outline: none; }
+
+/* ---------- 响应式（覆盖旧规则） ---------- */
+@media (max-width: 900px) {
+  .home-hero { grid-template-columns: 1fr; padding: 24px 22px; gap: 18px; }
+  .guide-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .topbar { padding: 9px 14px; gap: 8px; }
+  .top-actions { gap: 6px; }
+  .icon-btn, .theme-toggle { width: 38px; height: 38px; }
+  #nav { top: var(--topbar-h, 57px); }
+  .main-tabs { padding: 4px 8px 0; gap: 2px; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .main-tabs::-webkit-scrollbar { display: none; }
+  .nav-main-btn { flex: 0 0 auto; gap: 4px; padding: 9px 8px 11px; font-size: 13.5px; min-height: 44px; }
+  .nav-main-btn svg { display: none; }
+  .nav-main-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-main-btn.active::after { left: 8px; right: 8px; }
+  .subnav { padding: 8px 12px 10px; }
+  .subnav-title { display: none; }
+  main { padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .home-hero { padding: 20px 16px; border-radius: var(--radius-lg); }
+  .home-hero h2 { font-size: 23px; }
+  .home-hero p { font-size: 14.5px; }
+  .hh-flow { padding: 10px; gap: 6px; }
+  .cta-row .btn-primary, .cta-row .btn-secondary { width: 100%; }
+  .guide-grid { grid-template-columns: 1fr; }
+  .card { padding: 16px; border-radius: 14px; margin-bottom: 14px; }
+  .card-head { flex-wrap: wrap; row-gap: 8px; }
+  .card-head h2 { font-size: 16.5px; }
+  .page-guide { padding: 14px; gap: 10px; border-radius: 14px; }
+  .page-guide h3 { font-size: 16px; }
+  details.fold > summary { padding: 14px 16px; }
+  .fold-body { padding: 0 16px 16px; }
+  .next-action { flex-direction: column; align-items: stretch; }
+  .next-action .btn-primary { width: 100%; }
+  .next-action p { font-size: 14px; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sum-card { padding: 12px; }
+  .sum-card .sv { font-size: 22px; }
+  .help-head, .help-body, .help-foot { padding-left: 16px; padding-right: 16px; }
+  .help-dialog { max-height: 90vh; border-radius: 18px; }
+  .help-head h2 { font-size: 19px; }
+  .glossary { font-size: 13px; }
+  .glossary th { width: 38%; }
+  #bottom-nav { background: var(--surface-1); box-shadow: 0 -4px 18px rgba(15, 23, 42, .08); }
+  .more-sheet { max-height: 82vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -781,160 +1151,228 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h7M8 11h7"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.8 2.3c-.8.5-1.3 1-1.3 1.8"/><path d="M12 16.8v.2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
 <header class="topbar">
   <div class="brand">
     <div class="brand-mark"><svg><use href="#i-flask"/></svg></div>
     <div>
-      <h1 aria-label="微生物资源智能挖掘双引擎平台">微生物<span class="brand-hide">资源</span>智能挖掘<span class="brand-hide">双引擎</span>平台</h1>
-      <p>活性天然产物 · 功能酶 · 菌株资源　|　公共数据冷启动 · B0–B3 + A 离线原型</p>
+      <h1 aria-label="微生物资源智能挖掘平台">微生物<span class="brand-hide">资源</span>智能挖掘<span class="brand-hide">平台</span></h1>
+      <p>先认已知 · 再排优先级 · 只把最值得的送去验证</p>
     </div>
   </div>
   <div class="top-actions">
     <div class="mode-switch" role="group" aria-label="平台模式">
-      <button type="button" class="active" data-mode="mining" title="微生物资源智能挖掘模式（按计划书）"><svg><use href="#i-brain"/></svg><span class="ms-label">挖掘</span></button>
-      <button type="button" data-mode="ferment" title="发酵工艺智能开发模式（保留）"><svg><use href="#i-flask"/></svg><span class="ms-label">发酵</span></button>
+      <button type="button" class="active" data-mode="mining" title="微生物资源智能挖掘（当前使用）"><svg><use href="#i-brain"/></svg><span class="ms-label">挖掘</span></button>
+      <button type="button" data-mode="ferment" title="旧版发酵工艺模式（保留）"><svg><use href="#i-flask"/></svg><span class="ms-label">发酵</span></button>
     </div>
-    <div class="sys-status"><span class="dot"></span>离线运行</div>
-    <button class="theme-toggle" id="theme-toggle" aria-label="切换主题"><svg class="icon-sun"><use href="#i-sun"/></svg><svg class="icon-moon"><use href="#i-moon"/></svg></button>
+    <span class="sys-status" title="页面和数据都在本机运行，无需联网"><span class="dot"></span>离线可用</span>
+    <button type="button" class="icon-btn" id="help-btn" aria-label="新手指南与名词解释" title="新手指南与名词解释"><svg><use href="#i-help"/></svg></button>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色 / 深色外观" title="切换浅色 / 深色外观"><svg class="icon-sun"><use href="#i-sun"/></svg><svg class="icon-moon"><use href="#i-moon"/></svg></button>
   </div>
 </header>
 
-<nav id="nav" aria-label="微生物资源挖掘流程导航">
-  <button data-tab="overview" class="active" aria-current="page" title="总览"><svg><use href="#i-home"/></svg><span class="step-num">◎</span><span class="nav-label-full">总览</span><span class="nav-label-short">总览</span></button>
-  <div class="nav-group"><span class="group-label">① 锚定</span>
-    <button data-tab="flow" title="启动准备 · 目标/知识/假设/方法/可行性门"><svg><use href="#i-flag"/></svg><span class="step-num">准备</span><span class="nav-label-full">启动准备</span><span class="nav-label-short">准备</span></button>
+<nav id="nav" aria-label="主导航">
+  <div class="main-tabs" role="group" aria-label="功能分区">
+    <button type="button" class="nav-main-btn" data-group="home" data-go="overview" title="首页：一眼看懂现在到哪了"><svg><use href="#i-home"/></svg><span>首页</span></button>
+    <button type="button" class="nav-main-btn" data-group="prep" data-go="flow" title="开始之前：说清目标、数据和规则"><svg><use href="#i-flag"/></svg><span>开始准备</span></button>
+    <button type="button" class="nav-main-btn" data-group="data" data-go="kb" title="候选清单与生物知识库"><svg><use href="#i-flask"/></svg><span>候选与知识</span></button>
+    <button type="button" class="nav-main-btn" data-group="analyze" data-go="b0" title="智能分析：去重 → 排序 → 预测 → 送检 → 校准"><svg><use href="#i-brain"/></svg><span>智能分析</span></button>
+    <button type="button" class="nav-main-btn" data-group="more" data-go="report" title="费用、数据治理、报告与使用说明"><svg><use href="#i-chart"/></svg><span>决策与报告</span></button>
   </div>
-  <div class="nav-group"><span class="group-label">② 数据</span>
-    <button data-tab="kb" title="候选库与知识库"><svg><use href="#i-flask"/></svg><span class="step-num">库</span><span class="nav-label-full">候选/知识库</span><span class="nav-label-short">候选</span></button>
-    <button data-tab="biokb" title="生物知识库：类群/家族/策略/数据库/安全"><svg><use href="#i-book"/></svg><span class="step-num">知</span><span class="nav-label-full">生物知识库</span><span class="nav-label-short">知识</span></button>
-    <button data-tab="b0" title="B0 分层去重复"><svg><use href="#i-shield"/></svg><span class="step-num">B0</span><span class="nav-label-full">B0 去重复</span><span class="nav-label-short">去重</span></button>
-  </div>
-  <div class="nav-group"><span class="group-label">③ 排序</span>
-    <button data-tab="a" title="A 主动搜索与排序"><svg><use href="#i-brain"/></svg><span class="step-num">A</span><span class="nav-label-full">A 主动排序</span><span class="nav-label-short">排序</span></button>
-  </div>
-  <div class="nav-group"><span class="group-label">④ 虚拟实验室</span>
-    <button data-tab="b1" title="B1 活性预测"><svg><use href="#i-chart"/></svg><span class="step-num">B1</span><span class="nav-label-full">B1 活性预测</span><span class="nav-label-short">预测</span></button>
-    <button data-tab="b2" title="B2 确证分诊"><svg><use href="#i-coin"/></svg><span class="step-num">B2</span><span class="nav-label-full">B2 确证分诊</span><span class="nav-label-short">分诊</span></button>
-    <button data-tab="b3" title="B3 对比校准"><svg><use href="#i-check"/></svg><span class="step-num">B3</span><span class="nav-label-full">B3 对比校准</span><span class="nav-label-short">校准</span></button>
-  </div>
-  <div class="nav-group"><span class="group-label">⑤ 决策治理</span>
-    <button data-tab="econ" title="成本与决策"><svg><use href="#i-coin"/></svg><span class="step-num">¥</span><span class="nav-label-full">成本决策</span><span class="nav-label-short">成本</span></button>
-    <button data-tab="gov" title="数据治理与毕业门"><svg><use href="#i-lock"/></svg><span class="step-num">⑦</span><span class="nav-label-full">治理/毕业门</span><span class="nav-label-short">治理</span></button>
-    <button data-tab="report" title="案例与报告"><svg><use href="#i-flag"/></svg><span class="step-num">报告</span><span class="nav-label-full">案例报告</span><span class="nav-label-short">报告</span></button>
-    <button data-tab="docs" title="平台说明文档"><svg><use href="#i-chat"/></svg><span class="step-num">?</span><span class="nav-label-full">说明文档</span><span class="nav-label-short">说明</span></button>
+  <div class="subnav" id="subnav" hidden>
+    <span class="subnav-title" id="subnav-title"></span>
+    <div class="sub-group" data-group="data" hidden>
+      <button type="button" class="sub-btn" data-tab="kb"><span>候选库</span></button>
+      <button type="button" class="sub-btn" data-tab="biokb"><span>生物知识库</span></button>
+    </div>
+    <div class="sub-group" data-group="analyze" hidden>
+      <button type="button" class="sub-btn" data-tab="b0"><span class="sn">1</span><span>去重认新</span><span class="code">B0</span></button>
+      <button type="button" class="sub-btn" data-tab="a"><span class="sn">2</span><span>排序挑批</span><span class="code">A</span></button>
+      <button type="button" class="sub-btn" data-tab="b1"><span class="sn">3</span><span>活性预测</span><span class="code">B1</span></button>
+      <button type="button" class="sub-btn" data-tab="b2"><span class="sn">4</span><span>送检决策</span><span class="code">B2</span></button>
+      <button type="button" class="sub-btn" data-tab="b3"><span class="sn">5</span><span>结果校准</span><span class="code">B3</span></button>
+    </div>
+    <div class="sub-group" data-group="more" hidden>
+      <button type="button" class="sub-btn" data-tab="econ"><span>费用测算</span></button>
+      <button type="button" class="sub-btn" data-tab="gov"><span>数据治理</span></button>
+      <button type="button" class="sub-btn" data-tab="report"><span>阶段报告</span></button>
+      <button type="button" class="sub-btn" data-tab="docs"><span>使用说明</span></button>
+    </div>
   </div>
 </nav>
 
 <main>
   <section id="overview" class="active">
-    <div class="hero">
-      <div class="hero-text">
-        <span class="eyebrow">MICROBIAL RESOURCE MINING · DUAL ENGINE</span>
-        <h2>筛得多、确得少、发现新<br><span>用最少昂贵确证</span>，挖出最多新颖资源</h2>
-        <p>面向活性天然产物、功能酶与菌株资源：先在公共数据上冷启动，再用 B0 分层认已知、A 做新颖性感知排序、B1 预测活性、B2 卡住昂贵确证、B3 用真实结果回校准。挖掘模式不是发酵工艺优化；发酵工艺保留为独立模式，数据与结论互不混用。</p>
-        <div class="hero-tags"><span>公共数据冷启动</span><span>B0 分层去重复</span><span>预注册 + 毕业门</span><span>ALCOA+</span></div>
+    <div class="home-hero">
+      <div class="hh-main">
+        <span class="eyebrow">微生物资源智能挖掘 · 操作台</span>
+        <h2>不用先懂算法，<br>也能把微生物资源<span>一步步筛明白</span>。</h2>
+        <p>把候选清单交给平台：先认出哪些“其实已经知道”，再给剩下的排出优先级、预测活性，挑出最值得花钱做确证实验的少数；真实结果回来以后，再自动校准下一轮的判断。</p>
+        <div class="cta-row">
+          <button type="button" class="btn-primary btn-lg" id="btn-oneclick" onclick="runOneClickDemo()"><svg><use href="#i-play"/></svg>一键体验完整流程</button>
+          <button type="button" class="btn-secondary btn-lg" onclick="openHelp()">先看看怎么用（1 分钟）</button>
+        </div>
+        <p class="hh-note" id="oneclick-note">当前是<b>教学演示</b>：用的都是平台自带的示例数据，所有内容只保存在你当前设备的浏览器里。</p>
       </div>
-      <div class="hero-visual">
-        <div class="orbit o1"></div><div class="orbit o2"></div>
-        <div class="core">A<span>⇄</span>B</div>
-        <div class="node n1">排序</div><div class="node n2">去重</div><div class="node n3">分诊</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><div class="icon-box"><svg><use href="#i-flask"/></svg></div>
-        <div><h2>工作模式与轮次</h2><p class="desc">教学模式允许构造数据走完整流程；正式模式要求真实来源、事前预注册、独立盲态确证和冻结快照。切换正式模式不会把演示数据变成真实证据。</p></div>
-        <span class="badge badge-blue" id="workflow-badge">教学模式</span></div>
-      <div class="btn-row"><button class="btn-secondary" id="mode-demo" onclick="setWorkflowMode('demo')">教学模式</button><button class="btn-primary" id="mode-formal" onclick="setWorkflowMode('formal')">正式模式</button><button class="btn-ghost" onclick="startNextRound()">开始下一轮（需重新预注册）</button></div>
-      <div class="notice" id="workflow-notice">当前为教学模式，结果不得作为真实有效性、节省或毕业结论。</div>
-    </div>
-
-    <div class="section-divider">数据管理 · 可选</div>
-    <div class="card">
-      <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>服务器同步（可选）</h2><p class="desc">后端未启动时平台照常离线运行；启动后端后可把数据归档到服务端、换设备再取回。上传采用乐观锁，冲突时不会静默覆盖。</p></div>
-        <span class="badge badge-blue" id="sync-badge">未连接</span></div>
-      <div class="fields three">
-        <div class="field"><label>服务器地址</label><input id="sync-url" value="http://127.0.0.1:8787" placeholder="http://127.0.0.1:8787"></div>
-        <div class="field"><label>访问令牌（后端开启认证时必填）</label><input id="sync-token" type="password" placeholder="留空 = 无令牌" oninput="saveSyncToken()" autocomplete="off"></div>
-        <div class="field"><label>服务端修订号（上传前校验）</label><input id="sync-revision" value="自动" readonly></div>
-        <div class="field"><label>连接状态</label><input id="sync-status" value="未测试" readonly></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-secondary" onclick="syncTest(event)">测试连接</button>
-        <button class="btn-primary" onclick="syncUpload(event)">上传到服务器</button>
-        <button class="btn-secondary" onclick="syncDownload(event)">从服务器下载</button>
-        <button class="btn-ghost" onclick="syncBackups(event)">查看备份列表</button>
-      </div>
-      <div class="result-zone" id="sync-r"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><div class="icon-box"><svg><use href="#i-home"/></svg></div>
-        <div><h2>平台状态</h2><p class="desc">所有模型均为研发级推断；宣称“有效”前必须预注册湿实验，并由合作方独立确证。</p></div>
-        <span class="badge badge-blue">实时</span></div>
-      <div class="kpi-row" id="ov-kpi"></div>
-      <div class="notice" id="ov-storage"></div>
-      <div class="notice">边界：研发建议 ≠ 法定检验 / GMP / CMA-CNAS　·　B 不替 A 决定“筛哪些”　·　已知高置信才跳过　·　生成与核验分离</div>
-    </div>
-
-    
-    <div class="card reference">
-      
-      <div class="three-col" style="margin-top:12px">
-        <div class="case-card"><span class="case-org">LAYER 0 · 治理基座</span><h3>菌株 / BGC / 活性知识库</h3><p>统一口径、证据分级、来源与许可、生物安全、ALCOA+ 审计；去重复索引持续更新。</p><div class="badge-stack"><span class="pill">证据 A/B/C/D</span><span class="pill">来源可追溯</span></div></div>
-        <div class="case-card"><span class="case-org">LAYER 1 · A 引擎</span><h3>新颖性感知主动搜索</h3><p>平衡活性 × 新颖性 × 多样性，输出下一批候选单；新颖性产出下降时停止，不穷举。</p><div class="badge-stack"><span class="pill">候选排序</span><span class="pill">停止判据</span></div></div>
-        <div class="case-card"><span class="case-org">LAYER 2 · B 虚拟实验室</span><h3>B0 → B1 → B2 → B3</h3><p>分层认已知；预测活性并给不确定度；确证分诊；确证后对比校准，回写阈值与模型。</p><div class="badge-stack"><span class="pill">B0 去重</span><span class="pill">B2 分诊</span><span class="pill">B3 校准</span></div></div>
-      </div>
-      <div class="three-col" style="margin-top:12px">
-        <div class="case-card"><span class="case-org">LAYER 3 · 真实主轴</span><h3>廉价初筛 → 昂贵确证子集</h3><p>合作方执行分离培养、初筛、LC-MS/测序/结构解析/活性确证；原始数据只读，AI 整理为派生副本。</p><div class="badge-stack"><span class="pill">湿实验</span><span class="pill">独立确证</span></div></div>
-        <div class="case-card"><span class="case-org">商业与交付</span><h3>省确证钱、提新颖性产出</h3><p>学术试点换数据；产业按项目/订阅/命中确证增值；V0 开源获客，付费版做审计、协作、仪器对接。</p><div class="badge-stack"><span class="pill">试点</span><span class="pill">SaaS</span><span class="pill">确证服务</span></div></div>
-        <div class="case-card"><span class="case-org">诚实纪律</span><h3>预注册 + 毕业门 + 漏检控制</h3><p>先写预测与判据再实验；推荐 vs 随机/常规前瞻对照；漏掉真好/真新须≤预设阈值。</p><div class="badge-stack"><span class="pill">预注册</span><span class="pill">漏检率</span><span class="pill">盲态对照</span></div></div>
+      <div class="hh-flow" aria-label="平台帮你做的 5 件事">
+        <button type="button" class="hh-step" onclick="switchTab('b0')"><i>1</i><div><b>去重认新</b><small>把已经知道的重复挑出来，不花冤枉钱</small></div></button>
+        <button type="button" class="hh-step" onclick="switchTab('a')"><i>2</i><div><b>排序挑批</b><small>在没做实验的候选里，挑出下一批最值得做的</small></div></button>
+        <button type="button" class="hh-step" onclick="switchTab('b1')"><i>3</i><div><b>预测活性</b><small>估计每个候选的活性高低，以及可信范围</small></div></button>
+        <button type="button" class="hh-step" onclick="switchTab('b2')"><i>4</i><div><b>送检决策</b><small>在预算内决定先送谁去做昂贵验证</small></div></button>
+        <button type="button" class="hh-step" onclick="switchTab('b3')"><i>5</i><div><b>结果校准</b><small>用真实结果检查前面判断得准不准，并纠偏</small></div></button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
-        <div><h2>实时挖掘流程</h2><p class="desc">候选库 → 廉价初筛 → 去重复 → A 排序 → B1 预测 → B2 分诊 → 昂贵确证 → 入库 → B3 校准 → 下一轮。随各阶段运行实时更新。</p></div>
+        <div><h2>现在走到哪了？下一步做什么？</h2><p class="desc">按顺序完成下面 4 个阶段就好。不确定从哪开始，就点下面推荐的那颗蓝色按钮。</p></div></div>
+      <div class="guide-grid" id="home-guide"></div>
+      <div class="next-action" id="home-next"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
+        <div><h2>一眼看懂当前结果</h2><p class="desc">把平台的分析结果翻译成几句直白的话；你每运行一步，这里都会实时更新。</p></div>
+        <span class="badge badge-blue" id="home-summary-badge">未开始</span></div>
+      <div class="summary-grid" id="home-summary"></div>
+      <div class="sum-sentence" id="home-summary-sentence"></div>
+    </div>
+
+    <div class="section-divider">完整流程图</div>
+    <div class="card">
+      <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
+        <div><h2>完整流程图（点任一环节可进入）</h2><p class="desc">从候选库到确证回写，每一步都能点进去。绿标表示已经完成。</p></div>
         <span class="badge badge-blue" id="flow-progress-badge">进度 0%</span></div>
       <div class="flow-map" id="flow-map"></div>
       <div class="notice" id="flow-notice">当前为公共数据冷启动演示：候选库为按计划书字段构造的教学数据，不能当作真实命中证据。</div>
     </div>
+
+    <div class="section-divider">按需查看 · 进阶设置与说明</div>
+    <details class="fold card" id="fold-mode">
+      <summary>
+        <div class="icon-box"><svg><use href="#i-flask"/></svg></div>
+        <span class="fold-title"><b>教学模式 / 正式模式与轮次</b><small>日常使用保持默认的“教学模式”就好；要做真实项目或正式报告时再切换。</small></span>
+        <span class="badge badge-blue" id="workflow-badge">教学模式</span>
+        <span class="fold-chev"><svg><use href="#i-down"/></svg></span>
+      </summary>
+      <div class="fold-body">
+        <p class="desc" style="margin-bottom:12px">教学模式可以用示例数据走完整流程；正式模式要求真实来源、事前登记计划（预注册）、独立且盲态的确证，并冻结数据快照。切换正式模式不会把演示数据变成真实证据。</p>
+        <div class="btn-row"><button class="btn-secondary" id="mode-demo" onclick="setWorkflowMode('demo')">教学模式</button><button class="btn-primary" id="mode-formal" onclick="setWorkflowMode('formal')">正式模式</button><button class="btn-ghost" onclick="startNextRound()">开始下一轮（需重新预注册）</button></div>
+        <div class="notice" id="workflow-notice">当前为教学模式，结果不得作为真实有效性、节省或毕业结论。</div>
+      </div>
+    </details>
+
+    <details class="fold card" id="fold-sync">
+      <summary>
+        <div class="icon-box"><svg><use href="#i-shield"/></svg></div>
+        <span class="fold-title"><b>数据保存与多设备同步</b><small>默认数据只存在本机浏览器；想换设备接着做，再启动同步服务即可。没连接时平台照常离线使用。</small></span>
+        <span class="badge badge-blue" id="sync-badge">未连接</span>
+        <span class="fold-chev"><svg><use href="#i-down"/></svg></span>
+      </summary>
+      <div class="fold-body">
+        <p class="desc" style="margin-bottom:12px">启动后端服务后，可以把数据备份到服务端、换设备再取回。上传时如果服务端已有更新版本，会提示冲突，不会悄悄覆盖。</p>
+        <div class="fields three">
+          <div class="field"><label>服务器地址</label><input id="sync-url" value="http://127.0.0.1:8787" placeholder="http://127.0.0.1:8787"></div>
+          <div class="field"><label>访问令牌（后端开启认证时填写）</label><input id="sync-token" type="password" placeholder="留空 = 无令牌" oninput="saveSyncToken()" autocomplete="off"></div>
+          <div class="field"><label>服务端修订号（上传前自动校验）</label><input id="sync-revision" value="自动" readonly></div>
+          <div class="field"><label>连接状态</label><input id="sync-status" value="未测试" readonly></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="syncTest(event)">测试连接</button>
+          <button class="btn-primary" onclick="syncUpload(event)">上传到服务器</button>
+          <button class="btn-secondary" onclick="syncDownload(event)">从服务器下载</button>
+          <button class="btn-ghost" onclick="syncBackups(event)">查看备份列表</button>
+        </div>
+        <div class="result-zone" id="sync-r"></div>
+      </div>
+    </details>
+
+    <details class="fold card" id="fold-state">
+      <summary>
+        <div class="icon-box"><svg><use href="#i-home"/></svg></div>
+        <span class="fold-title"><b>数据与平台状态</b><small>看看本机存了多少数据、各模块的关键数字，以及平台的使用边界。</small></span>
+        <span class="fold-chev"><svg><use href="#i-down"/></svg></span>
+      </summary>
+      <div class="fold-body">
+        <div class="kpi-row" id="ov-kpi"></div>
+        <div class="notice" id="ov-storage"></div>
+        <div class="notice">边界说明：平台给出的是研发参考建议，不等于法定检验 / GMP / CMA-CNAS 结论；是否跳过某个候选只看“高置信已知”；模型生成与结果核验彼此分离。</div>
+      </div>
+    </details>
+
+    <details class="fold card reference" id="fold-about">
+      <summary>
+        <div class="icon-box"><svg><use href="#i-book"/></svg></div>
+        <span class="fold-title"><b>平台是怎么设计的？（给想深入了解的人）</b><small>四层结构：数据底座、排序引擎、虚拟实验室和真实实验主线。</small></span>
+        <span class="fold-chev"><svg><use href="#i-down"/></svg></span>
+      </summary>
+      <div class="fold-body">
+        <div class="three-col" style="margin-top:4px">
+          <div class="case-card"><span class="case-org">第 0 层 · 数据底座</span><h3>菌株 / 基因簇 / 活性记录</h3><p>统一记录口径，标注证据来源与许可、生物安全等级，留下审计痕迹；去重用的“已知索引”也会持续更新。</p><div class="badge-stack"><span class="pill">证据分级</span><span class="pill">来源可追溯</span></div></div>
+          <div class="case-card"><span class="case-org">第 1 层 · 排序引擎（A）</span><h3>挑出下一批最值得做的</h3><p>兼顾“可能有活性、够新、不重复”，输出下一批候选单；新颖性下降时建议停手，不盲目穷举。</p><div class="badge-stack"><span class="pill">候选排序</span><span class="pill">自动停止</span></div></div>
+          <div class="case-card"><span class="case-org">第 2 层 · 虚拟实验室（B0→B3）</span><h3>认已知 → 预测 → 选送检 → 校准</h3><p>先用低成本信息认出已知重复；再预测活性并给出可信范围；然后在预算内挑确证对象；最后用真实结果校准。</p><div class="badge-stack"><span class="pill">去重</span><span class="pill">预测</span><span class="pill">送检</span><span class="pill">校准</span></div></div>
+        </div>
+        <div class="three-col" style="margin-top:12px">
+          <div class="case-card"><span class="case-org">第 3 层 · 真实实验主线</span><h3>便宜初筛 → 昂贵确证</h3><p>合作方负责分离培养、初筛，以及测序、质谱、结构解析等确证工作；原始数据只读，平台只整理派生副本。</p><div class="badge-stack"><span class="pill">湿实验</span><span class="pill">独立确证</span></div></div>
+          <div class="case-card"><span class="case-org">价值主张</span><h3>省确证费用、提新颖产出</h3><p>帮助项目把预算花在更可能出新的候选上；可先做学术试点，也可按项目 / 订阅 / 命中确证等方式合作。</p><div class="badge-stack"><span class="pill">试点</span><span class="pill">订阅</span><span class="pill">确证服务</span></div></div>
+          <div class="case-card"><span class="case-org">诚实纪律</span><h3>先说清怎么算成功，再动手</h3><p>实验前写好预测和通过标准（预注册），用随机对照来检验，尽量不漏掉真正的新候选。</p><div class="badge-stack"><span class="pill">预注册</span><span class="pill">漏检控制</span><span class="pill">盲态对照</span></div></div>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="flow">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南</span>
+        <h3>开始之前，先把这 5 件事说清楚</h3>
+        <p>正式筛选前，先写下你想找什么、手头有哪些数据、最担心什么、检测方法靠不靠谱。这样后面的每一步都有依据，不容易跑偏。</p>
+        <ol class="pg-steps">
+          <li><b>写下目标</b>：想找什么资源、什么算达标。</li>
+          <li><b>确认数据</b>：看看候选库里有几条记录（默认已带示例数据）。</li>
+          <li><b>写下担心的问题</b>：最怕漏掉真新，还是最怕白花钱。</li>
+          <li><b>确认检测方法</b>：检测是否稳定、准确。</li>
+          <li><b>点“检查：可以开始了吗？”</b>：通过后，就可以去“智能分析”了。</li>
+        </ol>
+        <p style="margin-top:8px;font-size:13px">不熟悉的话，每张卡片里的内容保持默认，直接点蓝色按钮即可。</p>
+      </div>
+    </div>
     <div class="card gate-card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
-        <div><h2>启动准备 · 进入正式筛选前的检查清单</h2><p class="desc">这里不是另一套流程，而是每轮开始前的准备：目标、知识、假设、方法、可行性门先过关，再进入总览页的「实时挖掘流程」（候选库→初筛→B0→A→B1→B2→确证→B3）。</p></div>
+        <div><h2>开始前的检查清单</h2><p class="desc">这不是另一套流程，而是每一轮开始前的准备：目标、数据、风险、方法、可行性五项先过关，再进入首页“完整流程图”按步骤往下走。</p></div>
         <span class="badge badge-blue">准备清单</span></div>
       <div class="flow-map" id="flow-map-2"></div>
     </div>
 
-    <div class="section-divider">五项准备 · 按顺序完成（非挖掘流程步骤）</div>
+    <div class="section-divider">五项准备 · 按顺序完成（不是筛选流程本身）</div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
-        <div><h2>① 项目锚点 · 目标卡</h2><p class="desc">先写清楚“挖什么、算达标、什么不能碰”。目标卡是 A 的排序目标、B 的预测目标，也是预注册的锚点。</p></div>
+        <div><h2>① 你想找什么？<span class="tech-tag" title="专业名称：项目锚点 / 目标卡">目标卡</span></h2><p class="desc">用几句话写清：找什么资源、什么算达标、什么不能碰。后面所有步骤都按这张卡来判断。</p></div>
         <span class="step-tag">准备 ①</span></div>
       <div class="fields three">
         <div class="field"><label>资源类型</label><select id="f-resource"><option>活性天然产物</option><option>功能酶</option><option>菌株资源</option><option>BGC / 基因簇</option></select></div>
         <div class="field"><label>目标活性 / 功能</label><input id="f-target" value="抗耐甲氧西林金黄色葡萄球菌（MRSA）活性"></div>
-        <div class="field"><label>评价指标 CQA（逗号分隔）</label><input id="f-cqa" value="抑菌圈直径, MIC, 新颖性, 确证成本"></div>
+        <div class="field"><label>你最看重的指标（逗号分隔）</label><input id="f-cqa" value="抑菌圈直径, MIC, 新颖性, 确证成本"></div>
         <div class="field"><label>达标规格</label><input id="f-spec" value="MIC ≤ 8 μg/mL 且结构/家族为新"></div>
+      </div>
+      <details class="adv" id="adv-anchor"><summary>更多项目信息<small>候选规模、阶段、来源许可与生物安全，默认已填好</small></summary><div class="adv-body"><div class="fields three">
         <div class="field"><label>候选规模（条）</label><input id="f-scale" type="number" value="28"></div>
         <div class="field"><label>当前阶段</label><select id="f-stage"><option>学术试点</option><option>产业试点</option><option>方法学验证</option></select></div>
         <div class="field"><label>遗传资源来源 / 许可</label><input id="f-provenance" value="公共基因组 + 合作方合规采集；来源待逐条登记"></div>
         <div class="field"><label>生物安全等级</label><select id="f-bsl"><option>BSL-1</option><option>BSL-2</option><option>待合作方确认</option></select></div>
-        <div class="field"><label>惠益分享 / MTA / NDA</label><input id="f-benefit" value="合作前签署 MTA；惠益分享条款待校方确认"></div>
-      </div>
+        <div class="field"><label>惠益分享 / 合作协议（MTA / NDA）</label><input id="f-benefit" value="合作前签署 MTA；惠益分享条款待校方确认"></div>
+      </div></div></details>
       <button class="btn-primary" onclick="saveAnchor(event)"><svg><use href="#i-play"/></svg>保存目标卡</button>
       <div class="result-zone" id="f-anchor-r"></div>
     </div>
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flask"/></svg></div>
-        <div><h2>② 知识盘点 · 候选库与证据</h2><p class="desc">公共数据冷启动：基因组/MIBiG/GNPS/酶库先给先验；自有湿数据从合作方初筛与确证来。</p></div>
+        <div><h2>② 手头有哪些数据？<span class="tech-tag" title="专业名称：知识盘点 / 候选库与证据">知识盘点</span></h2><p class="desc">公共数据库（基因组、MIBiG、GNPS、酶库）和合作方的初筛结果，都是判断的依据。先看看候选库里有几条、有没有做过初筛。</p></div>
         <span class="step-tag">准备 ②</span></div>
       <div class="kpi-row" id="flow-kb-kpi"></div>
       <div class="btn-row" style="margin-top:12px">
@@ -946,35 +1384,36 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-brain"/></svg></div>
-        <div><h2>③ 风险假设 · 先写可证伪判据</h2><p class="desc">把“哪里可能出错”写成可检验假设，再决定 B0 阈值、A 的探索强度、B2 的漏检控制。</p></div>
+        <div><h2>③ 最担心出什么问题？<span class="tech-tag" title="专业名称：风险假设 / 可证伪判据">风险假设</span></h2><p class="desc">把“哪里可能出错”先写下来，平台会帮你变成可以检查的判据，并据此设置后面的严格程度。</p></div>
         <span class="step-tag">准备 ③</span></div>
       <div class="fields three">
         <div class="field"><label>最担心的失败</label><select id="f-risk"><option>重发现（把已知当新）</option><option>漏掉真新（B0 假阴性）</option><option>活性预测漂移</option><option>确证费超预算</option><option>候选不可培养/沉默</option></select></div>
-        <div class="field"><label>可接受漏检率 α</label><input id="f-alpha" type="number" step="0.01" value="0.05"></div>
+        <div class="field"><label>能接受的漏检比例（0–1，越小越严格）</label><input id="f-alpha" type="number" step="0.01" value="0.05"></div>
         <div class="field"><label>本轮验证方式</label><select id="f-verify"><option>预注册 + 盲态对照</option><option>历史回测</option><option>仅探索（不宣称）</option></select></div>
       </div>
-      <button class="btn-primary" onclick="genHypotheses(event)"><svg><use href="#i-play"/></svg>生成风险假设与判据</button>
+      <button class="btn-primary" onclick="genHypotheses(event)"><svg><use href="#i-play"/></svg>看看最该防住什么</button>
       <div class="result-zone" id="f-hyp-r"></div>
     </div>
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-check"/></svg></div>
-        <div><h2>④ 方法确认 · 初筛/确证数据可信吗</h2><p class="desc">方法不过关，后面所有预测、分诊和校准都不可信。先用阳性对照、精密度、线性、LOD 与专属性过门。</p></div>
+        <div><h2>④ 检测方法靠得住吗？<span class="tech-tag" title="专业名称：方法确认">方法确认</span></h2><p class="desc">方法不过关，后面的预测、送检和校准都不可信。这里用阳性对照、重复性、线性、检出限等常见指标，帮你快速检查一遍。</p></div>
         <span class="step-tag">准备 ④</span></div>
+      <details class="adv" id="adv-method"><summary>检测方法参数<small>默认已填好，不熟悉不用改；直接点下面的“检查检测方法”即可</small></summary><div class="adv-body">
       <div class="fields three">
         <div class="field"><label>方法名称</label><input id="f-method" value="琼脂扩散 + MIC 微量肉汤稀释"></div>
         <div class="field"><label>阳性对照是否通过</label><select id="f-positive"><option value="true">通过</option><option value="false">未通过</option></select></div>
-        <div class="field"><label>精密度 RSD (%) ≤15</label><input id="f-rsd" type="number" step="0.1" value="8.5"></div>
-        <div class="field"><label>线性 R² ≥0.98</label><input id="f-r2" type="number" step="0.001" value="0.992"></div>
-        <div class="field"><label>检出限 LOD（与方法单位一致）</label><input id="f-lod" type="number" step="any" value="0.5"></div>
-        <div class="field"><label>LOD 达标上限（与方法单位一致）</label><input id="f-lod-max" type="number" step="any" value="1"></div>
-        <div class="field"><label>专属性是否通过</label><select id="f-specific"><option value="true">通过</option><option value="false">未通过</option></select></div>
+        <div class="field"><label>重复测量波动 RSD（%，≤15 达标）</label><input id="f-rsd" type="number" step="0.1" value="8.5"></div>
+        <div class="field"><label>线性拟合度 R²（≥0.98 达标）</label><input id="f-r2" type="number" step="0.001" value="0.992"></div>
+        <div class="field"><label>最低能测到的量 LOD（与方法单位一致）</label><input id="f-lod" type="number" step="any" value="0.5"></div>
+        <div class="field"><label>LOD 要求上限（与方法单位一致）</label><input id="f-lod-max" type="number" step="any" value="1"></div>
+        <div class="field"><label>其他物质是否干扰？（专属性）</label><select id="f-specific"><option value="true">通过</option><option value="false">未通过</option></select></div>
         <div class="field"><label>独立重复次数</label><input id="f-reps" type="number" value="3"></div>
-        <div class="field"><label>端点类型（决定量纲、方向与建模尺度）</label><select id="f-assay-type" onchange="applyAssayType(this.value)"></select></div>
-        <div class="field"><label>建模尺度</label><select id="f-transform"><option value="identity">原尺度（活性 % / 直径 / 酶活）</option><option value="log10">log10（MIC / IC50 / 效价 / 产量）</option></select></div>
-        <div class="field"><label>B1 单一检测口径</label><input id="f-assay" value="相对活性（%）"></div>
+        <div class="field"><label>检测指标类型（抑菌圈 / MIC / 酶活等）</label><select id="f-assay-type" onchange="applyAssayType(this.value)"></select></div>
+        <div class="field"><label>数值计算方式</label><select id="f-transform"><option value="identity">原尺度（活性 % / 直径 / 酶活）</option><option value="log10">log10（MIC / IC50 / 效价 / 产量）</option></select></div>
+        <div class="field"><label>检测口径名称（全流程统一用这个）</label><input id="f-assay" value="相对活性（%）"></div>
         <div class="field"><label>计量单位</label><input id="f-unit" value="%"></div>
-        <div class="field"><label>目标模式（决定“达标”怎么判）</label><select id="f-obj-mode" onchange="renderObjectiveFields()">
+        <div class="field"><label>达标怎么算？</label><select id="f-obj-mode" onchange="renderObjectiveFields()">
           <option value="maximize">最大化（越大越好）</option>
           <option value="minimize">最小化（越小越好）</option>
           <option value="window">目标区间（落入区间才算达标）</option>
@@ -982,27 +1421,29 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
         <div class="field" id="f-obj-thr-row"><label>达标阈值（目标单位）</label><input id="f-obj-thr" type="number" step="any" placeholder="如 MIC ≤ 4 µg/mL 填 4"></div>
         <div class="field" id="f-obj-win-row" style="display:none"><label>目标区间下限</label><input id="f-obj-lo" type="number" step="any" placeholder="可接受的最小值"></div>
         <div class="field" id="f-obj-win-row2" style="display:none"><label>目标区间上限</label><input id="f-obj-hi" type="number" step="any" placeholder="可接受的最大值"></div>
-        <div class="field"><label>靶标角色（决定方向是否合理）</label><select id="f-obj-role">
+        <div class="field"><label>这个指标的合理方向</label><select id="f-obj-role">
           <option value="pathogen">抑制病原 / 靶标菌</option>
           <option value="commensal">保护共生菌群</option>
           <option value="production">提高产量 / 效价</option>
           <option value="safety">安全性 / 毒性</option>
           <option value="custom">自定义（须写明依据）</option>
         </select></div>
-        <div class="field" style="grid-column:1/-1"><label>目标依据（为什么是这个方向 / 这个区间）</label><input id="f-obj-why" placeholder="如：按 CLSI 折点，MIC ≤ 4 µg/mL 判敏感；正式模式必填"></div>
+        <div class="field" style="grid-column:1/-1"><label>这样定的依据（为什么是这个方向 / 区间）</label><input id="f-obj-why" placeholder="如：按 CLSI 折点，MIC ≤ 4 µg/mL 判敏感；正式模式必填"></div>
         <input type="hidden" id="f-direction" value="higher">
       </div>
+      </div></details>
       <div class="result-zone" id="f-assay-type-r"></div>
       <div class="result-zone" id="f-obj-r"></div>
-      <button class="btn-primary" onclick="checkMethod(event)"><svg><use href="#i-play"/></svg>判定方法可用性</button>
+      <button class="btn-primary" onclick="checkMethod(event)"><svg><use href="#i-play"/></svg>检查检测方法</button>
       <div class="result-zone" id="f-method-r"></div>
       <div class="hint">阈值按初筛/半定量场景设定；法定检验或注册申报须按对应方法学指南另行验证——本平台不替代法定方法。</div>
     </div>
 
     <div class="card gate-card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-lock"/></svg></div>
-        <div><h2>⑤ 可行性门 · 允许进入正式筛选</h2><p class="desc">目标卡、候选库、证据、方法、预注册五项齐全才放行；否则退回补课。</p></div>
+        <div><h2>⑤ 检查：可以开始正式筛选了吗？<span class="tech-tag" title="专业名称：可行性门">可行性门</span></h2><p class="desc">目标、数据、假设、方法、合规五项都齐了才放行；缺哪项，就回到对应卡片补上。</p></div>
         <span class="step-tag">准备 ⑤</span></div>
+      <details class="adv" id="adv-feas"><summary>检查项目<small>默认全部通过；可按实际情况修改后再检查</small></summary><div class="adv-body">
       <div class="fields three">
         <div class="field"><label>目标卡已建立</label><select id="f-anchored"><option value="true">是</option><option value="false">否</option></select></div>
         <div class="field"><label>候选库记录数 ≥20</label><input id="f-ncand" type="number" value="28"></div>
@@ -1011,15 +1452,16 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
         <div class="field"><label>预注册已登记</label><select id="f-prereg"><option value="true">是</option><option value="false">否</option></select></div>
         <div class="field"><label>合规/生物安全已确认</label><select id="f-compliance"><option value="true">是</option><option value="false">否</option></select></div>
       </div>
-      <button class="btn-primary" onclick="checkFeasibility(event)"><svg><use href="#i-play"/></svg>判定可行性门</button>
+      </div></details>
+      <button class="btn-primary" onclick="checkFeasibility(event)"><svg><use href="#i-play"/></svg>检查：可以开始了吗？</button>
       <div class="result-zone" id="f-pilot-r"></div>
     </div>
 
-    <div class="section-divider">准备完成 · 转入总览的实时挖掘流程</div>
+    <div class="section-divider">准备完成 · 去正式流程</div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>转入主流程</h2><p class="desc">五项准备通过后，到总览页的「实时挖掘流程」按 B0 → A → B1 → B2 → 确证 → B3 的顺序走；每步都能回到知识库与预注册。</p></div>
-        <span class="badge badge-blue">真实主轴</span></div>
+        <div><h2>准备好了，去正式流程 →</h2><p class="desc">准备通过后，就可以按顺序往下走：先认已知（去重），再看规则允许的下一步。点下面的按钮可以直接跳到对应页面。</p></div>
+        <span class="badge badge-blue">正式流程</span></div>
       <div class="flow-map" id="flow-map-3"></div>
       <div class="btn-row" style="margin-top:12px">
         <button class="btn-secondary" onclick="switchTab('b0')">从 B0 去重复开始 →</button>
@@ -1027,9 +1469,22 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
       </div>
     </div>
   </section><section id="kb">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南</span>
+        <h3>管理你的候选清单</h3>
+        <p>这里存放所有待筛选的对象：菌株、基因簇（BGC）、克隆或酶。你可以导入自己的表格，也可以手动添加、修改或导出记录。</p>
+        <ol class="pg-steps">
+          <li><b>想直接体验</b>：默认已经带了 28 条示例候选，可以先去首页一键跑一遍。</li>
+          <li><b>想用自己的数据</b>：在“批量导入候选表格”里选文件、预览、确认导入；记录少时也可以手动添加。</li>
+          <li><b>日常使用</b>：用搜索和筛选快速找记录；初筛结果和确证结果也在本页录入。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flask"/></svg></div>
-        <div><h2>候选库 · 菌株 / BGC / 克隆 / 酶</h2><p class="desc">公共数据冷启动 + 合作方初筛结果。字段按计划书：分类、来源、BGC 家族、质量/UV/RT、谱图、已知库命中、活性、来源许可与生物安全。</p></div>
+        <div><h2>候选清单<span class="tech-tag" title="专业名称：候选库 · 菌株 / BGC / 克隆 / 酶">候选库</span></h2><p class="desc">表格里每行是一条待筛选对象，记录了分类、来源、基因簇家族、质量与保留时间、已有数据库命中、初筛活性、许可和生物安全等信息。</p></div>
         <span class="badge badge-blue" id="kb-count">0 条</span></div>
       <div class="kpi-row" id="kb-kpi"></div>
       <div class="fields three" style="margin-top:12px">
@@ -1052,7 +1507,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flask"/></svg></div>
-        <div><h2>公共数据导入 · 冷启动</h2><p class="desc">本地解析 antiSMASH JSON、GNPS/MIBiG 表格或平台导出的 CSV，自动映射到候选字段；先预览、再确认追加。导入记录标记为 public，来源/许可/生物安全须人工核对，不视为真实确证证据。</p></div>
+        <div><h2>批量导入候选表格<span class="tech-tag" title="专业名称：公共数据导入 / 冷启动">公共数据导入</span></h2><p class="desc">支持平台导出的 CSV、antiSMASH JSON（v6/v7）、GNPS 分子网络表、MIBiG 已知基因簇表。先预览、确认后再追加到候选库；导入的记录会标记为“公共数据”，来源、许可和生物安全仍需人工核对。</p></div>
         <span class="badge badge-blue" id="import-status-badge">未选择文件</span></div>
       <div class="fields three">
         <div class="field"><label for="import-source">数据源格式</label><select id="import-source"><option value="generic">通用 CSV / 平台导出（含 TSV）</option><option value="antismash">antiSMASH JSON（v6/v7）</option><option value="gnps">GNPS 分子网络表（CSV/TSV）</option><option value="mibig">MIBiG 已知 BGC 表（CSV/TSV）</option></select></div>
@@ -1070,7 +1525,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-plus"/></svg></div>
-        <div><h2>新增候选（一条真实记录）</h2><p class="desc">没有来源/许可/生物安全的记录会被标为“证据不足”，不进入 A 的正式推荐。</p></div>
+        <div><h2>手动添加一条候选</h2><p class="desc">带 * 的信息尽量填全；没有来源、许可或生物安全信息的记录会被标为“证据不足”，不进入正式推荐。</p></div>
         <span class="badge badge-blue">手工录入</span></div>
       <div class="fields four">
         <div class="field"><label>候选名称</label><input id="add-name" value="Streptomyces sp. NEW-1"></div>
@@ -1081,9 +1536,9 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
         <div class="field"><label>精确质量</label><input id="add-mass" type="number" step="0.001" value="642.31"></div>
         <div class="field"><label>保留时间 RT</label><input id="add-rt" type="number" step="0.1" value="11.2"></div>
         <div class="field"><label>初筛活性（与方法同单位，可空）</label><input id="add-activity" type="number" step="any" placeholder="未初筛"></div>
-        <div class="field"><label>ANI 到已知菌株 (%)</label><input id="add-ani" type="number" step="0.1" placeholder="如 96.2"></div>
+        <div class="field"><label>与最近已知菌株的 ANI 相似度 (%)</label><input id="add-ani" type="number" step="0.1" placeholder="如 96.2"></div>
         <div class="field"><label>16S 相似度 (%)</label><input id="add-16s" type="number" step="0.1" placeholder="如 98.1"></div>
-        <div class="field"><label>BGC 与已知家族 identity（0–1）</label><input id="add-bgcid" type="number" step="0.01" placeholder="如 0.72"></div>
+        <div class="field"><label>基因簇与已知家族的相似度（0–1）</label><input id="add-bgcid" type="number" step="0.01" placeholder="如 0.72"></div>
         <div class="field"><label>来源/许可</label><input id="add-license" value="待补 MTA/来源登记"></div>
       </div>
       <button class="btn-primary" onclick="addCandidate(event)"><svg><use href="#i-plus"/></svg>加入候选库</button>
@@ -1093,7 +1548,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>记录编辑与独立确证回写</h2><p class="desc">只改派生副本并留审计。预注册后候选输入不可改；B3 封存后确证更正必须开新轮次。正式确证要求真实来源、盲态、独立复核、≥3 次重复及可追溯实验/证据编号。</p></div>
+        <div><h2>修改记录 / 填写真实确证结果<span class="tech-tag" title="专业名称：记录编辑与独立确证回写">记录编辑</span></h2><p class="desc">修改只会写入派生副本并留下审计记录；预注册之后，候选输入不能再改。正式确证要求真实来源、盲态、独立复核、至少 3 次重复，以及可追溯的实验与证据编号。</p></div>
         <span class="badge badge-blue">ALCOA+</span></div>
       <div class="fields four">
         <div class="field"><label for="edit-cand">候选 ID</label><select id="edit-cand" onchange="loadCandidateRecord()"></select></div>
@@ -1125,8 +1580,8 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flask"/></svg></div>
-        <div><h2>实测结果录入 · 预测对照</h2><p class="desc">按<b>测量记录</b>录入：一条记录 = 一个端点 × 一种方法 × 一次独立测定。系统先判定它与 B1 训练口径（端点 / 单位）是否同源，再决定能否配对算残差——<b>端点不同源的数值一律不准与预测相减</b>。每条记录要求重复原始值（用于估测量不确定度）、删失标记与检出限、培养/测定条件、批次、实验室与证据编号；缺项会在「证据完整度」列逐条标出。只录一个孤立的数无法判断模型对错，故本窗口不再接受"只有值"的记录。</p></div>
-        <span class="badge badge-blue">OUTCOME 录入</span></div>
+        <div><h2>录入实验实测结果（和预测做对照）<span class="tech-tag" title="专业名称：实测结果录入 · 预测对照">实测录入</span></h2><p class="desc">一条记录 = 一个检测指标 × 一种方法 × 一次独立测定。平台会先判断它和预测用的检测口径、单位是否一致，再决定能否对比；请尽量填写重复测量值、批次、实验室和证据编号，缺项会在完整度里标出。</p></div>
+        <span class="badge badge-blue">实测录入</span></div>
       <div class="fields four">
         <div class="field"><label for="act-cand">候选（含当前预测）</label><select id="act-cand" onchange="fillActualForm()"></select></div>
         <div class="field"><label>实测阶段</label><select id="act-stage" onchange="fillActualForm()"><option value="screen">初筛实测（进 activity）</option><option value="confirm">确证实测（进 confirmedActivity）</option></select></div>
@@ -1173,7 +1628,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>字段口径（必须一致）</h2><p class="desc">菌株/BGC/活性三类记录必须能连到同一候选 ID；否则 B0 的“已知/新”标签无法共享给 A 与 B1。</p></div></div>
+        <div><h2>字段填写要求<span class="tech-tag" title="专业名称：字段口径（必须一致）">口径</span></h2><p class="desc">菌株、基因簇、活性三类记录必须能对应到同一个候选编号，否则“已知 / 新”的判断没法在各个环节间共享。</p></div></div>
       <div class="table-wrap">
         <table class="matrix">
           <thead><tr><th>字段</th><th>口径</th><th>用途</th></tr></thead>
@@ -1192,9 +1647,22 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
   </section>
 
   <section id="biokb">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南</span>
+        <h3>查微生物的“背景知识”</h3>
+        <p>这里收录教科书和综述级别的真实条目：分类归属、代表产物、基因簇家族、培养与激活思路、常用数据库和生物安全要点。</p>
+        <ol class="pg-steps">
+          <li>在搜索框输入属名、产物名或关键词（如 <b>Sorangium</b>、<b>epothilone</b>）。</li>
+          <li>也可以直接在下方用大白话提问，例如“粘细菌怎么培养？”。</li>
+          <li>这些内容只作研发参考与解释，<b>不参与任何数值计算</b>；具体培养参数请以原始文献为准。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-book"/></svg></div>
-        <div><h2>生物知识库</h2><p class="desc">教科书/综述级真实条目：类群（分类归属 · 生物安全等级 · 代表产物 · 培养方向 · 已知陷阱 · 旧名别名 · 核对路径）、BGC 家族（合成机制 · 代表产物 · 判读要点）、激活策略、数据库与生物安全要点。每条标注证据等级（原始文献 / 领域共识 / 机制推断），顶部自检面板给出结构完整性与标注覆盖率；条目只做研发参考与建议解释，不参与任何数值计算，具体培养参数须按 BacDive 与目标菌株文献核对。</p></div>
+        <div><h2>生物知识库<span class="tech-tag" title="类群 / 基因簇家族 / 激活策略 / 数据库 / 生物安全">速查</span></h2><p class="desc">收录教科书与综述级别的真实条目，每条都标注证据等级（原始文献 / 领域共识 / 机制推断）。具体培养参数请以 BacDive 和目标菌株文献为准。</p></div>
         <span class="badge badge-blue" id="biokb-count">— 条</span></div>
       <div class="fields two" style="margin-top:12px">
         <div class="field"><label>搜索（属名 / 产物 / 关键词）</label><input id="biokb-search" placeholder="如 Sorangium、epothilone、糖肽" oninput="renderBioKB()"></div>
@@ -1207,8 +1675,8 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chat"/></svg></div>
-        <div><h2>知识库问答 · 事实锚定 + 开放推理</h2><p class="desc">与本地大模型（ollama）对话：每次提问先在知识库中检索相关条目，模型可以综合、比较、推理与解释（不死板念条目），但所有具体事实（化合物—产生菌、培养方向、数据库用途等）必须来自条目并标注出处；推断与一般性补充必须明确标注"（推断）/【条目外·请自行核实】"，不得把推断说成条目事实，不得编造化合物、产生菌或数字。每条回答下方列出所引用条目；大模型不可用时自动降级为"离线检索模式"，直接展示条目原文。模型设置沿用"实验设计建议"卡中的 ollama 地址与模型名。</p></div>
-        <span class="pill info">锚定推理模式</span></div>
+        <div><h2>向知识库提问<span class="tech-tag" title="事实锚定 + 开放推理">问答</span></h2><p class="desc">直接用大白话提问。平台会先从知识库检索相关条目，再组织回答并列出引用来源；推断内容会明确标注“（推断）”。本机没装本地大模型时自动降级为直接展示条目原文。</p></div>
+        <span class="pill info">会标注出处</span></div>
       <div class="result-zone" id="kbchat-r" style="max-height:420px;overflow-y:auto"></div>
       <div class="fields" style="margin-top:10px">
         <div class="field" style="flex:1"><input id="kbchat-in" placeholder="问知识库，如：粘细菌怎么培养？epothilone 是谁产的？万古霉素属于哪个家族？" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMsg();}"></div>
@@ -1220,24 +1688,37 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
   </section>
 
   <section id="b0">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 智能分析第 1 步</span>
+        <h3>第一步：先把“已经知道的”认出来</h3>
+        <p>有些候选其实早就在数据库里被报道过，再花钱验证就是浪费。这一步用成本由低到高的几类信息（菌株相似度 → 基因簇家族 → 质量与保留时间 → 质谱图 → 计算预测）认出“高置信已知”并跳过；拿不准或资料缺失的，一律当作“可能是新的”保留下来送去验证，避免漏掉真正的新东西。</p>
+        <ol class="pg-steps">
+          <li>严格程度保持默认 <b>0.65</b> 就好（越大越谨慎，越不容易误跳过）。</li>
+          <li>点 <b>“开始去重”</b>。</li>
+          <li>看结果里的两类：<b>跳过</b>（已确认是已知重复）和 <b>送确证</b>（可能是新的）。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>B0 · 分层去重复（先认已知）</h2><p class="desc">按成本从低到高：菌株/基因组 → BGC 家族 → 精确质量/分子式/UV/RT → LC-MS/MS 分子网络 → in silico。只把“高置信已知”跳过；边界与缺数据一律按潜在新送确证。</p></div>
-        <span class="badge badge-blue">计划书 3.3.2</span></div>
+        <div><h2>去重认新<span class="tech-tag" title="专业名称：B0 分层去重复（计划书 3.3.2）">B0</span></h2><p class="desc">按成本从低到高逐层比对：菌株 / 基因组 → 基因簇（BGC）家族 → 精确质量、分子式、UV、保留时间 → LC-MS/MS 分子网络 → 计算预测。只跳过“高置信已知”，边界和缺数据的都按潜在新保留。</p></div>
+        <span class="badge badge-blue">第 1 步</span></div>
       <div class="fields three">
-        <div class="field"><label>高置信规则分阈值（非概率）</label><input id="b0-thr" type="number" step="0.01" min="0.5" max="0.999" value="0.65"></div>
-        <div class="field"><label>缺数据候选</label><select id="b0-missing"><option value="confirm">一律按潜在新送确证（防漏新）</option></select></div>
+        <div class="field"><label>判定为“已知”的严格程度（0.5–0.999，越大越谨慎）</label><input id="b0-thr" type="number" step="0.01" min="0.5" max="0.999" value="0.65"></div>
+        <div class="field"><label>资料不全的候选怎么处理</label><select id="b0-missing"><option value="confirm">一律按潜在新送确证（防漏新，推荐）</option></select></div>
       </div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="runB0(event)"><svg><use href="#i-play"/></svg>运行 B0 分层去重复</button>
-        <button class="btn-ghost" onclick="exportB0()">导出 B0 结果 CSV</button>
+        <button class="btn-primary" onclick="runB0(event)"><svg><use href="#i-play"/></svg>开始去重</button>
+        <button class="btn-ghost" onclick="exportB0()">导出结果 CSV</button>
       </div>
       <div class="result-zone" id="b0-r"></div>
-      <div class="hint">B0 的“已知/新”标签会同时共享给 A 的新颖性排序与 B1/B2；其阈值必须由 B3 确证结果回校准。默认 0.65 只用于演示库，正式使用前须用本地确证/漏检数据校准并在预注册中冻结。同家族只说明“骨架可能已知”，不能单独证明化合物已知。</div>
+      <details class="adv"><summary>补充说明<small>哪些情况不能直接跳过？</small></summary><div class="adv-body"><p class="hint" style="margin:0">“已知 / 新”的判定会同时共享给后面的排序、预测和送检。0.65 这个默认值只适合演示库；正式使用前应结合自己的确证结果校准并写进预注册。同一个基因簇家族只能说明“骨架可能已知”，不能单独证明化合物就是已知的。</p></div></details>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>分层说明与成本顺序</h2><p class="desc">先做极廉层，逐层加贵；每层输出“已知 / 边界 / 新 / 不适用”，再综合。</p></div></div>
+        <div><h2>这几层分别看什么？为什么从便宜到贵</h2><p class="desc">先用几乎不花钱的信息，再逐层加贵；每层给出“已知 / 边界 / 新 / 不适用”，最后综合判断。</p></div></div>
       <div class="table-wrap">
         <table class="matrix">
           <thead><tr><th>层</th><th>证据</th><th>高置信已知规则</th><th>相对成本</th></tr></thead>
@@ -1254,53 +1735,79 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
   </section>
 
   <section id="a">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 智能分析第 2 步</span>
+        <h3>第二步：挑出下一批最值得先做的候选</h3>
+        <p>还没做过初筛的候选可能很多，不可能一次全做。这一步综合三个因素挑出一批：预测可能有活性、看起来够新、彼此不重复。如果挑出来这批的平均新颖性已经很低，说明再挑也难有新意，平台会建议停手。</p>
+        <ol class="pg-steps">
+          <li>填 <b>“这一批挑几条”</b>（默认 6 条，按你的实验通量改）。</li>
+          <li>挑选策略和权重保持默认，展开看一下也行。</li>
+          <li>点 <b>“生成下一批候选”</b>，结果里会给出排名和“是否建议停止”。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-brain"/></svg></div>
-        <div><h2>A · 新颖性感知主动搜索</h2><p class="desc">真正的序贯筛选：用采集函数（UCB/EI/TS）平衡利用与探索，新颖性由特征空间 kNN 距离与 B0 证据共同给出，叠加多样性去冗余，并用既有确证结果统计家族级"确证后新颖产出"作经验先验；新颖性产出下降时停止，避免穷举与只追已知热点。</p></div>
-        <span class="badge badge-blue">计划书 3.2</span></div>
+        <div><h2>排序挑批<span class="tech-tag" title="专业名称：A · 新颖性感知主动搜索（计划书 3.2）">A</span></h2><p class="desc">在还没做实验的候选里，平衡“探索”（试试不确定但可能出新的）和“利用”（优先可能有活性的），同时避免挑到重复的候选；当新颖性产出下降时自动建议停止，不盲目穷举。</p></div>
+        <span class="badge badge-blue">第 2 步</span></div>
       <details class="param-group" open>
-        <summary>① 批次与停止条件<span class="group-tag">决定本轮筛多少、何时收手</span></summary>
+        <summary>① 这一批挑几条？什么时候停？<span class="group-tag">决定本轮筛多少、何时收手</span></summary>
         <div class="fields three">
-          <div class="field"><label>本批候选数 q</label><input id="a-q" type="number" value="6" min="1" max="20"></div>
-          <div class="field"><label>单候选初筛成本（¥）</label><input id="a-cost" type="number" step="1" value="120"></div>
-          <div class="field"><label>停止阈值：本批平均新颖性 &lt;</label><input id="a-stop" type="number" step="0.05" value="0.30"></div>
+          <div class="field"><label>这一批挑几条</label><input id="a-q" type="number" value="6" min="1" max="20"></div>
+          <div class="field"><label>单个候选的初筛成本（元）</label><input id="a-cost" type="number" step="1" value="120"></div>
+          <div class="field"><label>如果这批平均新颖性低于（建议停手）</label><input id="a-stop" type="number" step="0.05" value="0.30"></div>
         </div>
       </details>
       <details class="param-group" open>
-        <summary>② 主动学习采集策略<span class="group-tag">UCB / EI / TS · 探索与利用的平衡</span></summary>
+        <summary>② 挑选策略<span class="group-tag">UCB / EI / TS · 探索与利用的平衡</span></summary>
         <div class="fields three">
-          <div class="field"><label for="a-acq">采集函数</label><select id="a-acq"><option value="ucb">UCB · 上置信界（探索/利用平衡）</option><option value="ei">EI · 期望改善（面向达标阈值）</option><option value="ts">TS · Thompson 采样（固定种子）</option><option value="linear">线性加权（旧版，便于对照）</option></select></div>
-          <div class="field"><label>探索系数 κ / 边距 ξ</label><input id="a-kappa" type="number" step="0.1" value="1.0"></div>
-          <div class="field"><label>kNN 新颖性近邻数 k</label><input id="a-knn" type="number" step="1" value="3" min="1" max="20"></div>
+          <div class="field"><label for="a-acq">挑选策略</label><select id="a-acq"><option value="ucb">UCB · 稳中带探索（默认）</option><option value="ei">EI · 期待超越当前最好</option><option value="ts">TS · 随机抽样，天然平衡</option><option value="linear">旧版线性打分（便于对照）</option></select></div>
+          <div class="field"><label>探索强度（默认 1.0，越大越敢试新）</label><input id="a-kappa" type="number" step="0.1" value="1.0"></div>
+          <div class="field"><label>新颖性比较几个最近邻（默认 3）</label><input id="a-knn" type="number" step="1" value="3" min="1" max="20"></div>
         </div>
       </details>
       <details class="param-group">
-        <summary>③ 排序权重微调<span class="group-tag">γ / δ / β / φ · 正式模式须预注册</span></summary>
+        <summary>③ 排序权重微调<span class="group-tag">γ / δ / β / φ · 一般不用改，正式模式须预注册</span></summary>
         <div class="fields four">
           <div class="field"><label>新颖性权重 γ</label><input id="a-gamma" type="number" step="0.1" value="1.2"></div>
           <div class="field"><label>多样性权重 δ</label><input id="a-delta" type="number" step="0.1" value="0.8"></div>
           <div class="field"><label>不确定度权重 β</label><input id="a-beta" type="number" step="0.1" value="0.4"></div>
-          <div class="field"><label>确证反馈权重 φ（0=关闭）</label><input id="a-phi" type="number" step="0.1" value="0.6" min="0" max="5"></div>
+          <div class="field"><label>确证反馈权重 φ（0 = 关闭）</label><input id="a-phi" type="number" step="0.1" value="0.6" min="0" max="5"></div>
         </div>
       </details>
       <div class="btn-row">
         <button class="btn-primary" onclick="runA(event)"><svg><use href="#i-play"/></svg>生成下一批候选</button>
-        <button class="btn-ghost" onclick="exportA()">导出排序 CSV</button>
+        <button class="btn-ghost" onclick="exportA()">导出排序结果 CSV</button>
       </div>
       <div class="result-zone" id="a-r"></div>
-      <div class="chart-box"><svg id="a-chart" viewBox="0 0 600 220"></svg><div class="chart-note">新颖性产出曲线：按 A 排名逐批累计平均新颖性；跌破停止阈值即建议停。</div></div>
-      <div class="hint">A 只决定“下一批筛哪些”；不替代 B2 的“谁进昂贵确证”，也不替代人工预注册。已知高置信候选由 B0 直接跳过，不进入 A 推荐。</div>
+      <div class="chart-box"><svg id="a-chart" viewBox="0 0 600 220"></svg><div class="chart-note">新颖性曲线：按推荐顺序逐条累计平均新颖性；跌破停止线就会建议停手。</div></div>
+      <div class="hint">这一步只决定“下一批先筛哪些”，不替代后面的送检决策，也不替代人工预注册。被去重判定为高置信已知的候选会直接跳过，不再进入排序。</div>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>与基线对比（为什么不是穷举/只追热点）</h2><p class="desc">同一候选池，比较 A、随机抽 q 个、只追高活性三种策略的预期新颖性与命中结构。</p></div></div>
+        <div><h2>和其他挑选方式比一比</h2><p class="desc">同一批候选里，对比三种做法：平台推荐的排序、随机抽几个、只追高活性。看看平台的挑法在“新颖性”上是否有优势。</p></div></div>
       <div class="result-zone" id="a-compare-r"></div>
     </div>
   </section><section id="b1">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 智能分析第 3 步</span>
+        <h3>第三步：预测每个候选的活性高低</h3>
+        <p>根据已经做过初筛的候选数据，找出“什么样的特征对应高活性”，再给每个候选一个预测值和一个可信范围，并标出哪些候选离已有经验太远（域外，只能作参考）。预测不是结论，只用来排优先级、辅助送检决策。</p>
+        <ol class="pg-steps">
+          <li>检测方法和单位保持默认；把 <b>“活性达标线”</b> 改成正合你目标的分数。</li>
+          <li>点 <b>“开始预测”</b>。</li>
+          <li>看 <b>Q²</b>：大于 0 才说明模型比“永远猜平均值”强；出现红色警告时先补数据，别急着往下走。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
-        <div><h2>实验设计建议（可选前置）</h2><p class="desc">规则引擎基于当前候选库、B0 判定与 A 推荐状态，按计划书 3.5 机制方向（沉默簇激活、难培养、异源表达、初筛设计）给出实验策略建议。每条建议标注证据等级（领域共识 / 机制推断 / 平台诊断）与适用边界，不给具体配方与剂量；开展实验前须封存数据版本并做预注册。可选接入本地大模型（ollama）生成文字解释——大模型只做文字与编排，不产生数字结论、不得弱化适用边界。建议是研发参考，不是操作规程。</p></div>
-        <span class="badge badge-blue">可选 · 计划书 3.5</span></div>
+        <div><h2>实验设计建议<span class="tech-tag" title="专业名称：可选前置 · 计划书 3.5">可选</span></h2><p class="desc">卡住了不知道下一步实验怎么做时，可以来这里看看：平台会按当前候选库和分析结果，给出沉默基因簇激活、难培养菌株、异源表达、初筛设计等方面的思路。每条都注明依据和适用边界，不给具体配方与剂量，只作研发参考，不是操作规程。</p></div>
+        <span class="badge badge-blue">可选</span></div>
       <div class="fields three">
         <div class="field"><label for="ed-goal">建议目标</label><select id="ed-goal"><option value="auto">自动诊断（按当前状态）</option><option value="silence">沉默簇激活</option><option value="culture">难培养菌株策略</option><option value="expression">异源表达路径</option><option value="assay">初筛 / 数据补充设计</option></select></div>
         <div class="field"><label>ollama 模型（本机自动检测）</label><div style="display:flex;gap:6px;align-items:center"><select id="ed-model" style="flex:1;min-width:0"><option value="qwen3.5:9b">qwen3.5:9b（默认）</option><option value="maxwellb/Ornith-1.0-9B:Q4_K_M">maxwellb/Ornith-1.0-9B:Q4_K_M</option></select><button class="btn-ghost" onclick="refreshOllamaModels(false)" title="重新检测本机 ollama 模型列表">检测</button></div><div class="hint" id="ed-model-hint">启动时自动检测本机模型；也可点击"检测"手动刷新。embedding 类模型自动过滤。</div></div>
@@ -1316,126 +1823,198 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>B1 · 活性预测 + 不确定度</h2><p class="desc">在同一 assay/单位内训练 Ridge；每折重拟合预处理，LOOCV 残差给探索性 90% 区间，固定种子 Bootstrap 仅诊断参数稳定性。独立留出集与最近邻距离用于正式使用门。</p></div>
-        <span class="badge badge-blue">计划书 3.3.1</span></div>
-      <div class="fields four">
-        <div class="field"><label for="b1-assay">训练 assay（锁定）</label><select id="b1-assay"></select></div>
-        <div class="field"><label for="b1-unit">活性单位（锁定）</label><select id="b1-unit"></select></div>
-        <div class="field"><label for="b1-holdout">独立留出比例</label><select id="b1-holdout"><option value="0">0%（仅教学探索）</option><option value="0.2">20%（正式模式最低）</option><option value="0.3">30%</option></select></div>
-        <div class="field"><label>正则化 λ（无量纲）</label><input id="b1-lambda" type="number" step="0.1" value="1.0"></div>
-        <div class="field"><label>Bootstrap 稳定性次数</label><input id="b1-boot" type="number" value="300" min="50" max="800"></div>
-        <div class="field"><label>活性达标阈值（单位随方法卡，见下方说明）</label><input id="b1-threshold" type="number" step="any" value="60"></div>
-        <div class="field"><label>是否使用 B0 新颖性作为特征？</label><select id="b1-usenov"><option value="false">否（避免标签泄漏）</option><option value="true">是（仅探索）</option></select></div>
+        <div><h2>活性预测<span class="tech-tag" title="专业名称：B1 · 活性预测 + 不确定度（计划书 3.3.1）">B1</span></h2><p class="desc">用同一种检测方法、同一单位的历史初筛数据训练模型，给出每个候选的预测活性和可信范围（探索性 90% 区间）；同时标出离已有经验太远的“域外”候选。</p></div>
+        <span class="badge badge-blue">第 3 步</span></div>
+      <div class="fields three">
+        <div class="field"><label for="b1-assay">检测方法（保持默认即可）</label><select id="b1-assay"></select></div>
+        <div class="field"><label for="b1-unit">活性单位</label><select id="b1-unit"></select></div>
+        <div class="field"><label>活性达标线（达到它才算“有希望”）</label><input id="b1-threshold" type="number" step="any" value="60"></div>
       </div>
+      <details class="adv">
+        <summary>高级设置<small>不熟悉就保持默认：留出比例、正则化强度、稳定性检验次数等</small></summary>
+        <div class="adv-body">
+          <div class="fields three">
+            <div class="field"><label for="b1-holdout">独立留出比例（正式模式至少 20%）</label><select id="b1-holdout"><option value="0">0%（仅教学探索）</option><option value="0.2">20%（正式模式最低）</option><option value="0.3">30%</option></select></div>
+            <div class="field"><label>正则化强度 λ（越大越保守）</label><input id="b1-lambda" type="number" step="0.1" value="1.0"></div>
+            <div class="field"><label>稳定性检验次数（Bootstrap）</label><input id="b1-boot" type="number" value="300" min="50" max="800"></div>
+            <div class="field"><label>是否把“是否够新”也作为特征？</label><select id="b1-usenov"><option value="false">否（避免标签泄漏，推荐）</option><option value="true">是（仅探索）</option></select></div>
+          </div>
+        </div>
+      </details>
       <div class="btn-row">
-        <button class="btn-primary" onclick="trainB1(event)"><svg><use href="#i-play"/></svg>训练并预测</button>
-        <button class="btn-ghost" onclick="exportB1()">导出预测 CSV</button>
+        <button class="btn-primary" onclick="trainB1(event)"><svg><use href="#i-play"/></svg>开始预测</button>
+        <button class="btn-ghost" onclick="exportB1()">导出预测结果 CSV</button>
       </div>
       <div class="result-zone" id="b1-r"></div>
-      <div class="hint">训练集只来自同一 assay、同一阳性对照、同一活性单位；跨 assay 混训会制造虚假精度。Q²≤0 或域外比例高时，B1 只能作探索，不得进入 B2 的正式分诊。</div>
+      <div class="hint">模型只用同一种检测方法、同一单位的数据训练；不同方法混在一起会制造“虚假的准确”。如果模型评分 Q² 不大于 0，或很多候选都超出模型经验范围（域外），它只能作探索参考，不能直接用于正式送检决策。</div>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>模型可信度诊断</h2><p class="desc">留一交叉验证 Q²、RMSE、区间覆盖率与域外比例；不达标就退回补数据/换特征，而不是硬给推荐。</p></div></div>
+        <div><h2>模型靠不靠谱？看这里</h2><p class="desc">看留一交叉验证的 Q²、误差（RMSE）、区间覆盖率和域外比例；不达标就回去补数据或换特征，而不是硬给推荐。</p></div></div>
       <div class="result-zone" id="b1-diag-r"></div>
     </div>
   </section>
 
   <section id="b2">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 智能分析第 4 步</span>
+        <h3>第四步：预算有限，先送谁去做验证？</h3>
+        <p>昂贵的确证实验不可能每个候选都做。这一步结合去重结论、真实初筛结果、预测活性及可信范围、候选的新颖程度和本轮预算，给出一份“建议送检清单”。可能漏掉好候选的风险不会被悄悄忽略：要么在预算内强制送检，要么由你书面签认。</p>
+        <ol class="pg-steps">
+          <li><b>活性达标线</b>要和上一步保持一致。</li>
+          <li>填上 <b>单个确证成本</b> 和 <b>本轮预算</b>。</li>
+          <li>点 <b>“生成送检清单”</b>，结果里会列出先送谁、为什么，以及风险提示。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-coin"/></svg></div>
-        <div><h2>B2 · 确证分诊（昂贵确证前）</h2><p class="desc">综合 B0 证据规则、真实初筛、B1 区间/OOD、新颖性与预算，输出可审计分诊。正式模式只分诊“本轮新初筛、未确证且不属于 B1 训练/留出/冻结对照”的候选；请先把 A 批次初筛结果录回候选库。当前不声称 EVOI：达标分数未校准，不能替代联合概率与信息价值计算。</p></div>
-        <span class="badge badge-blue">计划书 3.4</span></div>
-      <div class="fields four">
-        <div class="field"><label>活性达标阈值（与方法同单位）</label><input id="b2-thr" type="number" step="any" value="60"></div>
-        <div class="field"><label>单个新颖命中价值（¥）</label><input id="b2-vnovel" type="number" step="1000" value="50000"></div>
-        <div class="field"><label>单个已知命中价值（¥）</label><input id="b2-vknown" type="number" step="500" value="5000"></div>
-        <div class="field"><label>单候选确证成本（元/条）</label><input id="b2-cost" type="number" step="100" value="1200"></div>
+        <div><h2>送检决策<span class="tech-tag" title="专业名称：B2 · 确证分诊（计划书 3.4）">B2</span></h2><p class="desc">综合去重结论、真实初筛、预测区间与域外标记、新颖性和预算，输出一份可追溯的送检建议。正式模式只处理“本轮新初筛、尚未确证、且不属于训练/留出/对照”的候选，请先把上一批初筛结果录回候选库。</p></div>
+        <span class="badge badge-blue">第 4 步</span></div>
+      <div class="fields three">
+        <div class="field"><label>活性达标线（与上一步同单位）</label><input id="b2-thr" type="number" step="any" value="60"></div>
+        <div class="field"><label>单个候选的确证成本（元 / 条）</label><input id="b2-cost" type="number" step="100" value="1200"></div>
         <div class="field"><label>本轮确证预算（元）</label><input id="b2-budget" type="number" step="1000" value="6000"></div>
-        <div class="field"><label>漏检风险处理</label><select id="b2-guard"><option value="force">预算内强制送确证</option><option value="flag">书面风险签认（默认）</option></select></div>
-        <div class="field"><label>风险签认人 / 理由（有风险项时必填）</label><input id="b2-signoff" placeholder="姓名 + 接受理由"></div>
       </div>
+      <details class="adv">
+        <summary>价值权重与漏检风险处理<small>有风险提示时再来这里调整；日常保持默认即可</small></summary>
+        <div class="adv-body">
+          <div class="fields three">
+            <div class="field"><label>一个新颖命中的估价值（元）</label><input id="b2-vnovel" type="number" step="1000" value="50000"></div>
+            <div class="field"><label>一个已知命中的估价值（元）</label><input id="b2-vknown" type="number" step="500" value="5000"></div>
+            <div class="field"><label>发现漏检风险时怎么处理</label><select id="b2-guard"><option value="force">预算内强制送确证</option><option value="flag">书面风险签认（默认）</option></select></div>
+            <div class="field"><label>风险签认人 / 理由（有风险项时必填）</label><input id="b2-signoff" placeholder="姓名 + 接受理由"></div>
+          </div>
+        </div>
+      </details>
       <div class="btn-row">
-        <button class="btn-primary" onclick="runB2(event)"><svg><use href="#i-play"/></svg>生成确证分诊</button>
-        <button class="btn-ghost" onclick="exportB2()">导出确证清单 CSV</button>
+        <button class="btn-primary" onclick="runB2(event)"><svg><use href="#i-play"/></svg>生成送检清单</button>
+        <button class="btn-ghost" onclick="exportB2()">导出送检清单 CSV</button>
       </div>
       <div class="result-zone" id="b2-r"></div>
-      <div class="hint">B2 不是“预测高就送”：已知高置信先跳过；潜在新但预测低、且区间上界仍可能达标 → 标漏检风险，不许静默跳过。必需确证（监管/合同/关键 CQA）不因成本被跳过。</div>
+      <div class="hint">不是“预测高就送”：已知高置信的先跳过；可能很新但预测偏低、且可信区间上界仍可能达标的，会标为漏检风险，不允许静默跳过。合同或监管要求必须确证的候选，也不会因为成本被跳过。</div>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>成本对比：确证全部 vs B0+B2</h2><p class="desc">同一候选池的假设确证花费与新颖性规则分；规则分不是命中数，也不是已实现节省。</p></div></div>
+        <div><h2>全部送检 vs 先分诊：大概差多少</h2><p class="desc">同一批候选的假设花费对照。这里的“规则分”不是命中数量，也不代表已经省下的钱，只用来帮忙估算。</p></div></div>
       <div class="result-zone" id="b2-cost-r"></div>
     </div>
   </section>
 
   <section id="b3">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 智能分析第 5 步</span>
+        <h3>第五步：用真实结果给前面的判断“打分”</h3>
+        <p>确证结果回来以后，在这里核对三件事：预测准不准、去重有没有误伤真正的新候选、送检选得值不值。平台还会给出下一轮参数该怎么调的建议。</p>
+        <ol class="pg-steps">
+          <li>确认已经录入确证结果（示例数据里已带；自己的数据在“候选库”里填）。</li>
+          <li>点 <b>“开始校准”</b>（高级设置保持默认即可）。</li>
+          <li>看预测与实测的对照图、命中率和最后的调整建议。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-check"/></svg></div>
-        <div><h2>B3 · 确证后对比校准</h2><p class="desc">把预测与真实结果对账：活性偏差/MAE/RMSE/R²/区间覆盖率；B0 去重复的已知/新是否正确（含假阴性）；分诊的命中率与每新颖命中成本。结果回写 B0 阈值与 B1 偏差。</p></div>
-        <span class="badge badge-blue">计划书 3.3.3</span></div>
-      <div class="fields four">
-        <div class="field"><label>显著性水平 α</label><input id="b3-alpha" type="number" step="0.01" value="0.05"></div>
-        <div class="field"><label>随机/常规基线命中率</label><input id="b3-base" type="number" step="0.01" value="0.15"></div>
-        <div class="field"><label>目标新颖性产出</label><input id="b3-target" type="number" step="0.01" value="0.30"></div>
-        <div class="field"><label>可接受漏检率上限（非显著性 α）</label><input id="b3-miss" type="number" step="0.01" value="0.05"></div>
-      </div>
+        <div><h2>结果校准<span class="tech-tag" title="专业名称：B3 · 确证后对比校准（计划书 3.3.3）">B3</span></h2><p class="desc">把预测和真实结果对账：预测偏差、误差、可信区间覆盖情况；去重判定的“已知 / 新”对不对（有没有误伤）；送检的命中率和成本。结论会用来调整下一轮的判断标准。</p></div>
+        <span class="badge badge-blue">第 5 步</span></div>
+      <details class="adv">
+        <summary>高级设置<small>统计口径，不熟悉就保持默认</small></summary>
+        <div class="adv-body">
+          <div class="fields four">
+            <div class="field"><label>显著性水平 α（默认 0.05）</label><input id="b3-alpha" type="number" step="0.01" value="0.05"></div>
+            <div class="field"><label>随机 / 常规做法的命中率（默认 0.15）</label><input id="b3-base" type="number" step="0.01" value="0.15"></div>
+            <div class="field"><label>目标新颖性产出（默认 0.30）</label><input id="b3-target" type="number" step="0.01" value="0.30"></div>
+            <div class="field"><label>可接受的漏检率上限（默认 0.05）</label><input id="b3-miss" type="number" step="0.01" value="0.05"></div>
+          </div>
+        </div>
+      </details>
       <div class="btn-row">
-        <button class="btn-primary" onclick="runB3(event)"><svg><use href="#i-play"/></svg>运行 B3 校准</button>
-        <button class="btn-ghost" onclick="exportB3()">导出校准表 CSV</button>
+        <button class="btn-primary" onclick="runB3(event)"><svg><use href="#i-play"/></svg>开始校准</button>
+        <button class="btn-ghost" onclick="exportB3()">导出校准结果 CSV</button>
       </div>
       <div class="result-zone" id="b3-r"></div>
-      <div class="chart-box"><svg id="b3-chart" viewBox="0 0 600 240"></svg><div class="chart-note">预测 vs 实测；虚线为 y=x。点越靠近对角线，B1 越可信。</div></div>
-      <div class="hint">确证结果必须来自独立合作方；平台内“演示确证”是按字段构造的教学数据，不代表真实命中。正式 B3 分开统计：独立留出预测误差、B0 跳过项漏检、冻结随机对照、A 前瞻臂；B0 抽检可与留出重叠，但模型效果比较只用互斥的留出/随机对照/A。漏检率 = 真新被 B0 跳过的比例，分母为 0 时不可估计。</div>
+      <div class="chart-box"><svg id="b3-chart" viewBox="0 0 600 240"></svg><div class="chart-note">预测 vs 实测：点越靠近斜虚线，说明预测越准。</div></div>
+      <div class="hint">确证结果必须来自独立合作方；平台里的“演示确证”是按字段构造的教学数据，不代表真实命中。正式模式会分开统计留出集、去重抽检与随机对照；漏检率 = 真正的新候选被误跳过的比例，没有可统计的候选时无法估计。</div>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-lock"/></svg></div>
-        <div><h2>重校准建议 · 回写阈值</h2><p class="desc">假阴性超阈值 → 提高 B0 跳过阈值或要求化合物级双证据；系统偏差 → 对 B1 做偏移校正；覆盖率低 → 加宽区间。</p></div></div>
+        <div><h2>校准建议 · 下一轮怎么调</h2><p class="desc">漏检超上限 → 提高去重跳过阈值，或要求更充分的证据；有系统偏差 → 对预测做偏移校正；区间覆盖率偏低 → 适当加宽区间。</p></div></div>
       <div class="result-zone" id="b3-recal-r"></div>
     </div>
   </section>
 
   <section id="econ">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 决策辅助</span>
+        <h3>算一算：这一轮大概要花多少钱？</h3>
+        <p>按候选数量、初筛与确证单价、重复发现和失败比例，估算一轮筛选的总花费，并对比“全部送确证”和“先分诊再送检”两种做法差多少钱。</p>
+        <ol class="pg-steps">
+          <li>把数字改成你的实际情况（默认是一组示例）。</li>
+          <li>点 <b>“计算成本与节省”</b>。</li>
+          <li>看结果和下方的敏感性图，了解哪个因素最影响节省。</li>
+        </ol>
+        <p style="margin-top:8px;font-size:13px">金额只是按参数估算，不是报价；确证单价建议至少问 3 家合作方或外送机构后再填。</p>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-coin"/></svg></div>
-        <div><h2>单轮挖掘成本 · 计划书口径</h2><p class="desc">单轮成本 ≈ 候选数×初筛 + 确证数×昂贵确证 + 重发现浪费 + 失败/沉默浪费 + 数据返工。比较“全部确证”与“B0+B2 分诊”的真实差额。</p></div>
-        <span class="badge badge-blue">计划书 2.4</span></div>
+        <div><h2>一轮要花多少钱？能省多少？</h2><p class="desc">单轮成本 ≈ 候选数 × 初筛单价 + 确证数 × 确证单价 + 重发现浪费 + 沉默 / 失败浪费 + 数据返工。对比“全部送确证”与“先去重 + 分诊再送检”的差额。</p></div>
+        <span class="badge badge-blue">费用测算</span></div>
       <div class="fields four">
-        <div class="field"><label>候选数</label><input id="ec-n" type="number" value="28"></div>
-        <div class="field"><label>已初筛数</label><input id="ec-screen" type="number" value="18"></div>
-        <div class="field"><label>平台确证数</label><input id="ec-conf" type="number" value="5"></div>
-        <div class="field"><label>全部确证数</label><input id="ec-conf-all" type="number" value="18"></div>
-        <div class="field"><label>单候选初筛成本（元/条）</label><input id="ec-cscreen" type="number" step="1" value="120"></div>
-        <div class="field"><label>单候选确证成本（元/条）</label><input id="ec-cconf" type="number" step="50" value="1200"></div>
-        <div class="field"><label>分诊后重发现率（%）</label><input id="ec-redisc" type="number" step="1" value="5"></div>
-        <div class="field"><label>全部确证重发现率（%）</label><input id="ec-redisc-all" type="number" step="1" value="15"></div>
-        <div class="field"><label>分诊确证新颖命中率（%）</label><input id="ec-novel" type="number" step="1" value="30"></div>
-        <div class="field"><label>全部确证新颖命中率（%）</label><input id="ec-novel-all" type="number" step="1" value="20"></div>
-        <div class="field"><label>沉默/失败率（%）</label><input id="ec-silent" type="number" step="1" value="10"></div>
-        <div class="field"><label>数据返工/条（¥）</label><input id="ec-rework" type="number" step="1" value="20"></div>
-        <div class="field"><label>单个新颖命中价值（元/个）</label><input id="ec-value" type="number" step="1000" value="50000"></div>
+        <div class="field"><label>候选总数（条）</label><input id="ec-n" type="number" value="28"></div>
+        <div class="field"><label>其中已初筛（条）</label><input id="ec-screen" type="number" value="18"></div>
+        <div class="field"><label>先分诊后送确证（条）</label><input id="ec-conf" type="number" value="5"></div>
+        <div class="field"><label>全部送确证（条）</label><input id="ec-conf-all" type="number" value="18"></div>
+        <div class="field"><label>每条初筛成本（元）</label><input id="ec-cscreen" type="number" step="1" value="120"></div>
+        <div class="field"><label>每条确证成本（元）</label><input id="ec-cconf" type="number" step="50" value="1200"></div>
+        <div class="field"><label>分诊后仍重复发现的占比（%）</label><input id="ec-redisc" type="number" step="1" value="5"></div>
+        <div class="field"><label>全部送检时重复发现的占比（%）</label><input id="ec-redisc-all" type="number" step="1" value="15"></div>
+        <div class="field"><label>分诊送检的新颖命中率（%）</label><input id="ec-novel" type="number" step="1" value="30"></div>
+        <div class="field"><label>全部送检的新颖命中率（%）</label><input id="ec-novel-all" type="number" step="1" value="20"></div>
+        <div class="field"><label>沉默或失败的比例（%）</label><input id="ec-silent" type="number" step="1" value="10"></div>
+        <div class="field"><label>每条数据返工成本（元）</label><input id="ec-rework" type="number" step="1" value="20"></div>
+        <div class="field"><label>一个新颖命中的价值（元）</label><input id="ec-value" type="number" step="1000" value="50000"></div>
       </div>
       <button class="btn-primary" onclick="runEcon(event)"><svg><use href="#i-play"/></svg>计算成本与节省</button>
       <div class="result-zone" id="ec-r"></div>
-      <div class="hint">金额为参数化测算，不是报价；确证单价须向 ≥3 家外送/合作方询价后替换。平台只算结构，不虚构市场数据。</div>
+      <div class="hint">金额是按参数测算，不是报价；正式使用前请用真实询价替换默认单价。平台只算结构，不虚构市场数据。</div>
     </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-chart"/></svg></div>
-        <div><h2>敏感性：哪个参数最影响节省</h2><p class="desc">±30% 变动下，确证成本、重发现率、初筛成本、沉默率对节省额的影响。</p></div></div>
+        <div><h2>哪个因素最影响节省？</h2><p class="desc">把关键参数上下浮动 30%，看看谁对节省金额的影响最大。</p></div></div>
       <div class="result-zone" id="ec-tornado-r"></div>
     </div>
   </section><section id="gov">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 数据治理</span>
+        <h3>给数据“上户口”，让结果可追溯</h3>
+        <p>这里负责记录“证据从哪来、可信到什么程度、谁复核过”，并提供预注册（实验前先锁定计划和通过标准）、审计轨迹、备份恢复与完整性自检。</p>
+        <ol class="pg-steps">
+          <li>只是日常体验：<b>可以先跳过本页</b>，不会影响前面的分析流程。</li>
+          <li>做正式研究：先登记预注册，再按计划开展实验，最后用“毕业门”检查是否达标。</li>
+          <li>换设备或清理浏览器前：在下方 <b>导出 JSON</b> 备份。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-lock"/></svg></div>
-        <div><h2>治理数据基座 · ALCOA+</h2><p class="desc">菌株/BGC/活性记录统一口径、证据分级、来源与许可、生物安全、去重复索引；原始数据只读，AI 整理为派生副本，定期人工复核。</p></div>
-        <span class="badge badge-blue">计划书 3.4</span></div>
+        <div><h2>数据治理基座<span class="tech-tag" title="专业名称：治理数据基座 · ALCOA+">ALCOA+</span></h2><p class="desc">统一菌株、基因簇、活性记录的口径，标注证据分级、来源许可与生物安全等级；原始数据只读，平台只整理派生副本并定期人工复核。</p></div>
+        <span class="badge badge-blue">数据治理</span></div>
       <div class="kpi-row" id="gov-kpi"></div>
-      <div class="notice">证据分级：A 实测可直接支撑判定；B 文献可支撑假设/设计；C 定性仅参考；D 模型生成只作假设。已知索引持续更新；阈值由 B3 回校准。</div>
+      <div class="notice">证据分级：A 级 = 实测数据，可直接支撑判断；B 级 = 文献，可支撑假设和设计；C 级 = 定性描述，仅供参考；D 级 = 模型生成，只作假设。</div>
     </div>
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>证据入库</h2><p class="desc">填清来源、级别、口径、许可与生物安全，才能跨批次比较与审计。</p></div></div>
+        <div><h2>登记一条证据</h2><p class="desc">填清来源、级别、检测口径、许可和生物安全信息，方便跨批次比较与审计。</p></div></div>
       <div class="fields three">
         <div class="field"><label>证据级别</label><select id="gov-level"><option value="A">A · 实测</option><option value="B" selected>B · 文献</option><option value="C">C · 定性</option><option value="D">D · 模型生成（仅假设）</option></select></div>
         <div class="field"><label>内容摘要</label><input id="gov-content" value="某放线菌 BGC 家族在 MIBiG 中有已知同源簇"></div>
@@ -1456,7 +2035,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-lock"/></svg></div>
-        <div><h2>预注册 → 毕业门</h2><p class="desc">先写预测与判据再开实验；毕业门要求：命中率≥基线 + 新颖性产出 + 覆盖率 + 漏检率≤预注册上限，并用二项检验防小样本假象。</p></div></div>
+        <div><h2>预注册与毕业门</h2><p class="desc">先写下预测和通过标准，再开始实验。“毕业门”是一套预设的验收标准：命中率不低于基线 + 新颖性产出 + 覆盖率 + 漏检率不超过上限，并用统计检验防止小样本造成的假象。</p></div></div>
       <div class="fields three">
         <div class="field"><label>本次预测</label><input id="gov-pred" value="A 推荐的下一批新颖命中率高于随机基线"></div>
         <div class="field"><label>通过判据</label><input id="gov-crit" value="命中率≥基线；新颖性产出≥0.30；覆盖率≥0.80；漏检≤0.05"></div>
@@ -1482,7 +2061,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
     <div class="section-divider">审计 · 备份 · 归档</div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>审计轨迹 · 封存 · 本地备份</h2><p class="desc">每次新增/修改留痕并附内容哈希；封存把“分析时的数据版本”固定下来。破坏性操作前自动留本地备份（保留最近 3 份），可一键恢复。哈希不是数字签名，不能防内部篡改；本地备份与导出 JSON 都不同于长期归档。</p></div></div>
+        <div><h2>审计轨迹、封存与备份</h2><p class="desc">每次新增或修改都会留痕并附内容指纹；封存会把当前数据版本固定下来。破坏性操作前会自动备份（保留最近 3 份），可以一键恢复。注意：本地备份和导出文件都不等同于长期归档。</p></div></div>
       <div class="btn-row">
         <button class="btn-secondary" onclick="renderAudit()">查看审计轨迹</button>
         <button class="btn-ghost" onclick="sealDB()">封存当前数据版本</button>
@@ -1501,22 +2080,35 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-lock"/></svg></div>
-        <div><h2>轮次归档与 B3 重跑</h2><p class="desc">开始下一轮会归档旧 B0–B3 与毕业门；同一轮补证据后重跑 B3 会保留旧快照，不能覆盖历史判定。</p></div></div>
+        <div><h2>轮次归档与校准重跑</h2><p class="desc">开始下一轮时，会自动归档上一轮的结果；同一轮补充证据后重跑校准，也会保留旧版本，不会覆盖历史判定。</p></div></div>
       <div id="gov-history"></div>
     </div>
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>数据完整性自检</h2><p class="desc">集中检查候选真值、预注册哈希、阶段绑定、模型/封存一致性、B3 三臂互斥和审计哈希链；只读，不修改数据。</p></div></div>
+        <div><h2>数据完整性自检</h2><p class="desc">集中检查候选真值、预注册指纹、阶段绑定、模型与封存是否一致、校准数据是否互斥以及审计链是否完整；只读检查，不修改任何数据。</p></div></div>
       <button class="btn-primary" onclick="runIntegrityCheck(event)"><svg><use href="#i-check"/></svg>运行完整性自检</button>
       <div class="result-zone" id="gov-integrity-r"></div>
     </div>
   </section>
 
   <section id="report">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 报告导出</span>
+        <h3>把这一轮整理成一份能拿给同事看的报告</h3>
+        <p>把目标、候选数据、每一步的分析结果、费用和治理情况整理成阶段报告，可以预览、下载或打印；没有运行过的模块会如实标注“未运行”。</p>
+        <ol class="pg-steps">
+          <li>点 <b>“生成报告预览”</b>，在下方先看一遍内容。</li>
+          <li>需要的话下载 Markdown / HTML，或直接打印成 PDF。</li>
+          <li>可选：归档到服务器，或让本地大模型帮忙润色文字（数字结论不会被改动）。</li>
+        </ol>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-flag"/></svg></div>
-        <div><h2>阶段报告 · 可复制/打印</h2><p class="desc">按真实科研记录组织：目标卡、候选库、B0、A、B1、B2、B3、成本、治理与下一步；未运行的模块如实标注。</p></div>
+        <div><h2>阶段报告（可预览、下载、打印）</h2><p class="desc">按真实科研记录组织：目标卡、候选库、各步分析结果、费用、治理情况和下一步；未运行的模块会如实标注。</p></div>
         <span class="badge badge-blue">离线导出</span></div>
       <div class="btn-row">
         <button class="btn-primary" onclick="buildReportPreview()"><svg><use href="#i-play"/></svg>生成报告预览</button>
@@ -1538,7 +2130,7 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 
     <div class="card">
       <div class="card-head"><div class="icon-box"><svg><use href="#i-shield"/></svg></div>
-        <div><h2>需求基线校验</h2><p class="desc">选择 source.html 与 plan.docx 原文件，浏览器本地计算 SHA-256 并与报告基准比对，确认需求文档未被改动。结果写入报告；可选择把文件哈希提交到服务端留证（只传哈希，不传文件原文）。</p></div>
+        <div><h2>需求文档基线校验（可选）</h2><p class="desc">选择 source.html 与 plan.docx 原始文件，在浏览器本地计算内容指纹，确认需求文档没有被改动过。结果会写入报告；也可以选择把指纹提交到服务端留证（只传指纹，不传文件内容）。</p></div>
         <span class="badge badge-blue" id="baseline-badge">未校验</span></div>
       <div class="btn-row">
         <button class="btn-secondary" onclick="document.getElementById('baseline-source-file').click()">选择 source.html</button>
@@ -1633,6 +2225,14 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
   </section>
 
   <section id="docs">
+    <div class="page-guide">
+      <div class="pg-mark"><svg><use href="#i-book"/></svg></div>
+      <div class="pg-body">
+        <span class="pg-kicker">本页指南 · 使用说明</span>
+        <h3>想了解原理、案例和边界时再翻这里</h3>
+        <p>平台的设计思路、教学案例、与项目计划书的对照以及使用边界都在这一页。第一次使用可以先不看，遇到疑问再来查；更口语化的新手说明可以点右上角的问号按钮。</p>
+      </div>
+    </div>
     <div class="card-head" style="border:none;padding:0"><div class="icon-box"><svg><use href="#i-chat"/></svg></div>
       <div><h2 style="font-size:var(--text-xl);margin:0">平台说明文档</h2><p class="desc">架构说明、流程参考、教学案例、计划书对齐与工具边界集中在此，不占用功能模块位置。</p></div></div>
 <div class="card">
@@ -1671,28 +2271,93 @@ button.flow-step:hover { border-color: var(--primary); background: var(--surface
 </main>
 
 <nav id="bottom-nav" aria-label="手机底部导航">
-  <button data-tab="overview" class="active"><svg><use href="#i-home"/></svg><span>总览</span></button>
-  <button data-tab="flow"><svg><use href="#i-flag"/></svg><span>准备</span></button>
-  <button data-tab="kb"><svg><use href="#i-flask"/></svg><span>候选</span></button>
-  <button data-tab="a"><svg><use href="#i-brain"/></svg><span>排序</span></button>
-  <button id="more-btn" aria-label="更多模块" aria-expanded="false"><svg><use href="#i-plus"/></svg><span>更多</span></button>
+  <button type="button" data-tab="overview" data-group="home"><svg><use href="#i-home"/></svg><span>首页</span></button>
+  <button type="button" data-tab="flow" data-group="prep"><svg><use href="#i-flag"/></svg><span>准备</span></button>
+  <button type="button" data-tab="kb" data-group="data"><svg><use href="#i-flask"/></svg><span>候选</span></button>
+  <button type="button" data-tab="b0" data-group="analyze"><svg><use href="#i-brain"/></svg><span>分析</span></button>
+  <button type="button" id="more-btn" aria-label="更多模块" aria-expanded="false"><svg><use href="#i-plus"/></svg><span>更多</span></button>
 </nav>
 
 <div id="sheet-mask" class="sheet-mask" aria-hidden="true"></div>
-<div id="more-sheet" class="more-sheet" role="dialog" aria-label="更多模块" aria-modal="true" aria-hidden="true" inert>
+<div id="more-sheet" class="more-sheet" role="dialog" aria-label="全部功能" aria-modal="true" aria-hidden="true" inert>
   <div class="sheet-handle"></div>
-  <h3>更多模块</h3>
-  <button data-tab="b0"><span class="sheet-ico"><svg><use href="#i-shield"/></svg></span><span><b>B0 去重复</b><small>分层认已知 · 防漏新</small></span></button>
-  <button data-tab="biokb"><span class="sheet-ico"><svg><use href="#i-book"/></svg></span><span><b>生物知识库</b><small>类群 · 家族 · 策略 · 数据库 · 安全</small></span></button>
-  <button data-tab="b1"><span class="sheet-ico"><svg><use href="#i-chart"/></svg></span><span><b>B1 活性预测</b><small>特征 → 活性 + 不确定度</small></span></button>
-  <button data-tab="b2"><span class="sheet-ico"><svg><use href="#i-coin"/></svg></span><span><b>B2 确证分诊</b><small>启发式分诊 · 预算 · 漏检风险</small></span></button>
-  <button data-tab="b3"><span class="sheet-ico"><svg><use href="#i-check"/></svg></span><span><b>B3 对比校准</b><small>预测 vs 确证 · 回写阈值</small></span></button>
-  <button data-tab="econ"><span class="sheet-ico"><svg><use href="#i-coin"/></svg></span><span><b>成本决策</b><small>初筛/确证/重发现/返工</small></span></button>
-  <button data-tab="gov"><span class="sheet-ico"><svg><use href="#i-lock"/></svg></span><span><b>治理/毕业门</b><small>证据 · 预注册 · 审计</small></span></button>
-  <button data-tab="report"><span class="sheet-ico"><svg><use href="#i-flag"/></svg></span><span><b>阶段报告</b><small>生成预览 · 基线校验 · 归档</small></span></button>
-  <button data-tab="docs"><span class="sheet-ico"><svg><use href="#i-chat"/></svg></span><span><b>平台说明文档</b><small>架构 · 案例 · 对齐 · 边界</small></span></button>
-  <button id="sheet-ferment" type="button"><span class="sheet-ico"><svg><use href="#i-flask"/></svg></span><span><b>发酵工艺模式（保留）</b><small>v3.0 离线版 · 独立数据空间</small></span></button>
+  <h3>全部功能</h3>
+  <button type="button" data-tab="flow"><span class="sheet-ico"><svg><use href="#i-flag"/></svg></span><span><b>开始准备</b><small>说清目标、手头数据、检测方法和底线</small></span></button>
+  <button type="button" data-tab="kb"><span class="sheet-ico"><svg><use href="#i-flask"/></svg></span><span><b>候选库</b><small>导入或手动录入候选清单</small></span></button>
+  <button type="button" data-tab="biokb"><span class="sheet-ico"><svg><use href="#i-book"/></svg></span><span><b>生物知识库</b><small>查分类、代表产物、培养思路和生物安全</small></span></button>
+  <button type="button" data-tab="b0"><span class="sheet-ico"><svg><use href="#i-shield"/></svg></span><span><b>① 去重认新（B0）</b><small>把已知重复挑出来，不花冤枉钱</small></span></button>
+  <button type="button" data-tab="a"><span class="sheet-ico"><svg><use href="#i-brain"/></svg></span><span><b>② 排序挑批（A）</b><small>挑出下一批最值得先做的候选</small></span></button>
+  <button type="button" data-tab="b1"><span class="sheet-ico"><svg><use href="#i-chart"/></svg></span><span><b>③ 活性预测（B1）</b><small>预测活性高低和可信范围</small></span></button>
+  <button type="button" data-tab="b2"><span class="sheet-ico"><svg><use href="#i-coin"/></svg></span><span><b>④ 送检决策（B2）</b><small>在预算内决定送谁去做昂贵验证</small></span></button>
+  <button type="button" data-tab="b3"><span class="sheet-ico"><svg><use href="#i-check"/></svg></span><span><b>⑤ 结果校准（B3）</b><small>用真实结果检查并纠偏</small></span></button>
+  <button type="button" data-tab="econ"><span class="sheet-ico"><svg><use href="#i-coin"/></svg></span><span><b>费用测算</b><small>算算一轮花多少钱、能省多少</small></span></button>
+  <button type="button" data-tab="gov"><span class="sheet-ico"><svg><use href="#i-lock"/></svg></span><span><b>数据治理</b><small>证据登记、预注册、审计与备份</small></span></button>
+  <button type="button" data-tab="report"><span class="sheet-ico"><svg><use href="#i-flag"/></svg></span><span><b>阶段报告</b><small>生成、下载或打印本轮报告</small></span></button>
+  <button type="button" data-tab="docs"><span class="sheet-ico"><svg><use href="#i-chat"/></svg></span><span><b>使用说明</b><small>设计思路、案例与边界说明</small></span></button>
+  <button id="sheet-ferment" type="button"><span class="sheet-ico"><svg><use href="#i-flask"/></svg></span><span><b>旧版：发酵工艺模式</b><small>数据独立存放，与挖掘模式互不混用</small></span></button>
   <button class="sheet-close" id="sheet-close">关闭</button>
+</div>
+
+<div id="help-overlay" class="help-overlay" hidden>
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-desc">
+    <div class="help-head">
+      <div>
+        <span class="eyebrow">新手指南</span>
+        <h2 id="help-title">1 分钟看懂这个平台</h2>
+      </div>
+      <button type="button" class="icon-btn" id="help-close" aria-label="关闭帮助">✕</button>
+    </div>
+    <div class="help-body" id="help-desc">
+      <div class="help-sec">
+        <h3>它帮你做三件事</h3>
+        <ol class="help-steps">
+          <li><b>少走弯路：</b>先认出哪些候选其实“已经知道”，不必再花钱验证。</li>
+          <li><b>好钢用在刀刃上：</b>给候选排优先级、预测活性，挑出最值得做确证实验的少数。</li>
+          <li><b>越用越准：</b>把真实验结果录回来，平台会自动核对并调整下一轮的判断标准。</li>
+        </ol>
+      </div>
+      <div class="help-sec">
+        <h3>第一次用，跟着这 4 步</h3>
+        <ol class="help-steps">
+          <li>在首页点 <b>“一键体验完整流程”</b>，用自带示例数据跑一遍，先看看结果长什么样。</li>
+          <li>想用自己的数据：到 <b>“候选与知识 → 候选库”</b> 导入 CSV / TSV 表格，或手动添加记录。</li>
+          <li>到 <b>“智能分析”</b>，按 ① 去重认新 → ② 排序挑批 → ③ 活性预测 → ④ 送检决策 → ⑤ 结果校准 的顺序操作；不熟悉的参数保持默认就好。</li>
+          <li>到 <b>“决策与报告 → 阶段报告”</b> 生成、下载或打印本轮报告。</li>
+        </ol>
+      </div>
+      <div class="help-sec">
+        <h3>常见名词，翻译成人话</h3>
+        <table class="glossary">
+          <tbody>
+            <tr><th>候选</th><td>一个可能产出新物质的菌株、基因簇、克隆或酶。</td></tr>
+            <tr><th>初筛</th><td>便宜、快速的第一轮实验，先看“有没有活性”。</td></tr>
+            <tr><th>确证</th><td>昂贵、严格的验证实验，用来最终确认结果。</td></tr>
+            <tr><th>去重（B0）</th><td>用已知数据库识别哪些候选“其实已经被发现过”。</td></tr>
+            <tr><th>排序（A）</th><td>挑出下一批最值得先做的候选，并决定何时停手。</td></tr>
+            <tr><th>预测（B1）</th><td>根据已有数据估计候选的活性高低，以及可信范围。</td></tr>
+            <tr><th>送检决策（B2）</th><td>在预算内决定先送谁去做昂贵的确证实验。</td></tr>
+            <tr><th>校准（B3）</th><td>用真实结果检查前面的判断准不准，并修正判断标准。</td></tr>
+            <tr><th>新颖性</th><td>候选“有多大可能是新的、不是已知重复”。</td></tr>
+            <tr><th>漏检</th><td>把真正的新候选误当成已知而跳过。</td></tr>
+            <tr><th>预注册</th><td>开始实验之前，先把计划和成功标准写下来锁定。</td></tr>
+            <tr><th>毕业门</th><td>一套预先定好的通过标准，全部达标才算这一轮成功。</td></tr>
+            <tr><th>域外（OOD）</th><td>候选离已有经验太远，模型结果只能当参考。</td></tr>
+            <tr><th>Q²</th><td>模型预测能力指标：大于 0 才比“永远猜平均值”强。</td></tr>
+            <tr><th>CQA</th><td>关键质量属性，也就是你最关心的评价指标。</td></tr>
+            <tr><th>ALCOA+</th><td>一套让实验数据可追溯、完整、准确、持久的规范。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="help-sec">
+        <h3>放心用</h3>
+        <p>所有数据默认只保存在你当前设备的浏览器里，不会自动上传；只有你在“数据保存与多设备同步”里主动配置服务器后才会同步。换电脑或清理浏览器缓存前，记得在“数据治理”里导出 JSON 备份。</p>
+      </div>
+    </div>
+    <div class="help-foot">
+      <button type="button" class="btn-secondary" id="help-cancel">关闭</button>
+      <button type="button" class="btn-primary" id="help-ok">知道了，开始使用</button>
+    </div>
+  </div>
 </div>
 
 <div id="ferment-overlay" class="mode-overlay" role="dialog" aria-modal="true" aria-labelledby="ferment-title" aria-hidden="true" inert>
@@ -2377,7 +3042,7 @@ function blankDB() {
     b0: null, a: null, b1: null, b2: null, b3: null, econ: null, gate: null,
     evidence: [], prereg: [], audit: [], seal: null, experiments: [], rounds: [], b3Runs: [], measurements: [],
     workflowMode: 'demo', currentRound: 1, searchBatches: [], baselineCheck: null, expDesign: null, llmChat: null,
-    ui: { theme: 'dark' }
+    ui: { theme: 'light' }
   };
 }
 function textValue(v, max = 500) {
@@ -3008,7 +3673,7 @@ function renderB0() {
       '<td><b>' + fmt(r.evidenceScore, 3) + '</b></td><td>' + b0Pill(r.decision) + '<br><span class="muted">' + esc(r.label) + '</span></td>' +
       '<td class="muted">' + esc(r.reason) + '</td></tr>';
   }).join('');
-  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>B0 结果 · ' + esc(stamp()) + '</div>' +
+  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>去重结果 · ' + esc(stamp()) + '</div>' +
     '<span class="pill info">阈值 ' + fmt(db.b0.params.thr, 2) + ' ' + tagU(UNIT_NONE) + '</span></div>' +
     '<div class="kpi-row"><div class="kpi good"><b>' + s.skipped + ' ' + tagU('条') + '</b><span>高置信已知 · 跳过</span></div>' +
     '<div class="kpi"><b>' + s.confirm + ' ' + tagU('条') + '</b><span>潜在新/边界 · 送确证</span></div>' +
@@ -3386,7 +4051,7 @@ function renderB1() {
         '<td>' + (isHoldout ? '<span class="pill warn">独立留出</span>' : isTrain ? '<span class="pill info">训练</span>' : '<span class="muted">未训练</span>') + '</td>' +
         '<td>' + (p.confirmed !== null ? fmtSmart(p.confirmed) + ' ' + tagU(U) : '<span class="muted">待确证</span>') + '</td></tr>';
     }).join('');
-  zone.innerHTML = driftBanner() + '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>B1 预测 · ' + esc(typeLabel) + '（' + esc(U) + '，' + esc(tfTxt) + '）· 训练 ' + m.n + ' 条 / λ ' + fmt(m.params.lambda, 1) + ' ' + tagU(UNIT_NONE) + '</div>' +
+  zone.innerHTML = driftBanner() + '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>活性预测 · ' + esc(typeLabel) + '（' + esc(U) + '，' + esc(tfTxt) + '）· 训练 ' + m.n + ' 条 / λ ' + fmt(m.params.lambda, 1) + ' ' + tagU(UNIT_NONE) + '</div>' +
     '<span class="pill ' + (d.q2 > 0 ? 'ok' : 'bad') + '">Q² ' + fmt(d.q2, 3) + ' ' + tagU(UNIT_NONE) + '</span></div>' +
     '<div class="kpi-row"><div class="kpi ' + (d.q2 > 0 ? 'good' : 'warn') + '"><b>' + fmt(d.q2, 3) + ' ' + tagU(UNIT_NONE) + '</b><span>LOOCV Q²</span></div>' +
     '<div class="kpi"><b>' + fmt(d.rmse, 2) + ' ' + tagU(Us) + '</b><span>RMSE</span></div>' +
@@ -3401,7 +4066,7 @@ function renderB1() {
     '<div class="hint">区间由 LOOCV 绝对残差第 95 百分位构造，未做独立 conformal 校准；“未校准达标分数”只是正态近似启发式分数，不是已校准概率。训练点 in-sample 预测偏乐观。</div></div>';
   const diag = $('b1-diag-r');
   if (diag) {
-    diag.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>可信度诊断</div></div>' +
+    diag.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>模型可信度诊断</div></div>' +
       '<table class="res-table"><thead><tr><th>指标</th><th>值</th><th>判读</th></tr></thead><tbody>' +
       '<tr><td>训练 / 留出样本</td><td>' + m.n + ' 条 / ' + (d.holdoutN || 0) + ' 条</td><td>正式模式至少 20% 独立留出；留出未参与预处理、拟合、阈值选择</td></tr>' +
       '<tr><td>LOOCV Q²</td><td>' + fmt(d.q2, 3) + ' ' + tagU(UNIT_NONE) + '</td><td>' + (d.q2 >= 0.3 ? '排序能力较好' : d.q2 > 0 ? '仅探索' : '不可用于正式分诊') + '</td></tr>' +
@@ -3603,7 +4268,7 @@ function runA(ev) {
   const rows = picked.map((r) => '<tr><td class="mono">' + r.rank + '</td><td><b>' + esc(r.id) + '</b><br><span class="muted">' + esc(r.name) + '</span></td>' +
     '<td>' + esc(r.type) + ' / ' + esc(r.family || '—') + '</td><td>' + fmtSmart(r.pred) + ' ' + tagU(UA) + '</td><td>' + fmtSmart(r.lo) + '–' + fmtSmart(r.hi) + ' ' + tagU(UA) + '</td>' +
     '<td>' + fmt(r.pAct, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + fmt(r.acq ?? r.pAct, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + fmt(r.nov, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + fmt(r.confFb ?? 0, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + fmt(r.div, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + (r.ood ? '<span class="pill warn">域外</span>' : '—') + '</td><td><b>' + fmt(r.score, 2) + '</b> ' + tagU(UNIT_NONE) + '</td></tr>').join('');
-  $('a-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>A 下一批候选 · q=' + q + '</div>' +
+  $('a-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>下一批优先候选 · q=' + q + '</div>' +
     '<span class="pill ' + (stop ? 'bad' : 'ok') + '">' + (stop ? '建议停止扩展' : '继续本轮') + '</span></div>' +
     '<div class="kpi-row"><div class="kpi"><b>' + q + ' ' + tagU('个') + '</b><span>本批候选</span></div>' +
     '<div class="kpi ' + (stop ? 'warn' : 'good') + '"><b>' + pct(avgNov) + '</b><span>本批平均新颖性</span></div>' +
@@ -3619,7 +4284,7 @@ function runA(ev) {
       '得分 = 采集分 + γ×新颖性 + δ×多样性 + β×域外代理 + φ×确证反馈。确证反馈只读既有确证结果，与 B 引擎职权不混；它是历史经验先验，不是预测，须在预注册中写明权重。本批初筛单价不改变候选间排序。</div></div>';
   drawNoveltyCurve(picked, p.stop);
   const baseRows = baselineCompare(pool, model, b0map, q, p, picked);
-  $('a-compare-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>策略对比 · 同一候选池</div></div>' +
+  $('a-compare-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>挑选方式对比 · 同一批候选</div></div>' +
     '<div class="table-wrap"><table class="data-grid" style="min-width:820px"><thead><tr><th>策略</th><th>平均预测活性（' + esc(UA) + '）</th><th>平均新颖性</th><th>覆盖家族（个）</th><th>启发式分数×新颖性合计（无量纲）</th><th>平均不确定度（无量纲）</th></tr></thead><tbody>' +
     baseRows.map((r) => '<tr><td><b>' + esc(r.name) + '</b></td><td>' + fmtSmart(r.pred) + ' ' + tagU(UA) + '</td><td>' + pct(r.nov) + '</td><td>' + r.fam + '</td><td>' + fmt(r.exp, 2) + ' ' + tagU(UNIT_NONE) + '</td><td>' + fmt(r.unc, 2) + ' ' + tagU(UNIT_NONE) + '</td></tr>').join('') +
     '</tbody></table></div><div class="notice">末列 = Σ 未校准达标分数 × 新颖性规则分，仅为启发式排序摘要，不是预期真实命中数。随机基线使用固定种子 Fisher–Yates 抽样 240 次；实际价值须由前瞻对照验证。</div></div>';
@@ -3831,7 +4496,7 @@ function renderB2() {
       '<td><span class="pill ' + pill + '">' + esc(r.label) + '</span><br><span class="muted">' + esc(r.reason) + '</span></td><td>' + tail + '</td></tr>';
   }).join('');
   const b2Obj = objectiveOf(b.params || {});
-  zone.innerHTML = driftBanner() + '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>B2 确证分诊 · 预算 ¥' + p.budget.toLocaleString() + '</div>' +
+  zone.innerHTML = driftBanner() + '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>送检清单 · 预算 ¥' + p.budget.toLocaleString() + '</div>' +
     '<span class="pill ' + (b.spent > p.budget ? 'bad' : 'ok') + '">已花 ¥' + b.spent.toLocaleString() + '</span></div>' +
     '<div class="kpi-row"><div class="kpi good"><b>' + b.selected.length + ' ' + tagU('条') + '</b><span>入选确证</span></div>' +
     '<div class="kpi"><b>' + b.rows.filter((r) => r.decision === 'skip').length + ' ' + tagU('条') + '</b><span>B0 已知跳过</span></div>' +
@@ -3845,7 +4510,7 @@ function renderB2() {
   const allCost = b.rows.length * p.cost;
   const perSel = b.expNovelSel > 0 ? b.spent / b.expNovelSel : NaN;
   const perAll = b.expNovelAll > 0 ? allCost / b.expNovelAll : NaN;
-  $('b2-cost-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>成本对比</div></div>' +
+  $('b2-cost-r').innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>花费对比</div></div>' +
     '<table class="res-table"><thead><tr><th>策略</th><th>确证数（条）</th><th>确证花费（元）</th><th>新颖性规则分合计（无量纲）</th><th>每规则分成本（元/分）</th></tr></thead><tbody>' +
     '<tr><td>全部送确证（同一候选池）</td><td>' + b.rows.length + '</td><td>¥' + allCost.toLocaleString() + '</td><td>' + fmt(b.expNovelAll, 2) + '</td><td>' + (Number.isFinite(perAll) ? '¥' + Math.round(perAll).toLocaleString() : '—') + '</td></tr>' +
     '<tr><td><b>B0 + B2 分诊</b></td><td><b>' + b.selected.length + '</b></td><td><b>¥' + b.spent.toLocaleString() + '</b></td><td><b>' + fmt(b.expNovelSel, 2) + '</b></td><td><b>' + (Number.isFinite(perSel) ? '¥' + Math.round(perSel).toLocaleString() : '—') + '</b></td></tr>' +
@@ -4092,7 +4757,7 @@ function renderB3() {
     '<div class="hint" style="margin-top:6px">覆盖率 95% Wilson 置信区间 ' + pct(covCI[0]) + ' – ' + pct(covCI[1]) + '（n=' + m.n + '）。小样本下覆盖率点估计不稳' +
     (covCI[1] < 0.8 ? '，且区间上限仍低于 80%——暂不能下“覆盖达标”的结论' : (covCI[0] >= 0.8 ? '，区间下限已不低于 80%，覆盖达标较可靠' : '')) +
     '。毕业门判定仍以点估计 ≥80% 与预注册为准；n 小时建议优先扩大确证样本而非宣布达标。</div>';
-  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>B3 校准 · 已确证 ' + m.n + ' 条</div>' +
+  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>校准结果 · 已确证 ' + m.n + ' 条</div>' +
     '<span class="pill ' + (m.judgment === 'FORMAL_EVALUATED' ? 'info' : 'warn') + '">' + (m.judgment === 'FORMAL_EVALUATED' ? '正式独立评估' : m.judgment === 'DEMO_ONLY' ? '教学演示·非毕业结论' : '证据不足') + '</span></div>' +
     '<div class="kpi-row"><div class="kpi"><b>' + fmtSmart(m.bias) + '</b><span>平均偏差（预测−实测）' + tagU(U3) + '</span></div>' +
     '<div class="kpi"><b>' + fmtSmart(m.mae) + '</b><span>MAE ' + tagU(U3) + '</span></div>' +
@@ -4163,7 +4828,7 @@ function renderRecalibration() {
   if (Number.isFinite(m.slope) && (m.slope < 0.7 || m.slope > 1.3)) tips.push({ level: 'mid', text: '校准斜率 ' + fmt(m.slope, 2) + '（无量纲）偏离 1：预测过' + (m.slope < 1 ? '大' : '小') + '，需做等渗/线性校准后再用于分诊。' });
   if (!Number.isFinite(m.slope)) tips.push({ level: 'mid', text: '校准斜率不可估计：冻结模型预测在独立留出集无变异，需检查模型与任务域。' });
   if (!tips.length) tips.push({ level: 'ok', text: '当前指标未触发硬性回写条件；仍需积累前瞻批次，不能凭一轮演示结案。' });
-  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>重校准建议 · 回写 B0/B1</div></div>' +
+  zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>校准建议 · 下一轮怎么调</div></div>' +
     '<ul class="bullets">' + tips.map((t) => '<li><span class="pill ' + (t.level === 'high' ? 'bad' : t.level === 'ok' ? 'ok' : 'warn') + '">' + (t.level === 'high' ? '硬性' : t.level === 'ok' ? '维持' : '建议') + '</span> ' + esc(t.text) + '</li>').join('') + '</ul>' +
     '<div class="notice">回写不是自动改阈值：先在预注册中登记变更理由与影响范围，再由人工确认；否则等于用结果反推标准，属于事后挑阈值。</div></div>';
 }
@@ -6886,6 +7551,7 @@ function renderWorkflow() {
     ? '正式模式：所有候选须为 real，登记后数据与参数冻结；B3 只接受建模后、独立、盲态、重复确证。当前阻断：' + (formalBlocker() || '无')
     : '当前为教学模式，结果不得作为真实有效性、节省或毕业结论。';
   updateStageAvailability();
+  if (typeof renderHomePanel === 'function') renderHomePanel();
 }
 function startNextRound() {
   if (!confirm('开始下一轮将归档当前 B0–B3 与毕业门结果，保留候选和审计。继续？')) return;
@@ -7241,15 +7907,16 @@ function checkMethod(ev) {
     const v = String(el.value).trim();
     const untouched = v === '' || (typeDefault !== null && Number(v) === Number(typeDefault));
     if (!untouched) return;
-    el.value = objective.mode === 'window'
+    const nextVal = objective.mode === 'window'
       ? (objective.hi !== null ? String(objective.hi) : '')
       : (objective.threshold !== null ? String(objective.threshold) : '');
+    if (nextVal !== '') el.value = nextVal;
   };
   syncThr($('b1-threshold')); syncThr($('b2-thr'));
   log('方法确认', (pass ? '通过' : '未通过') + '；' + db.method.name);
   saveDB();
   const zone = $('f-method-r');
-  if (zone) zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>方法可用性判定 · ' + esc(db.method.name) + '</div>' +
+  if (zone) zone.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="dotmark"></span>方法检查结果 · ' + esc(db.method.name) + '</div>' +
     '<span class="verdict ' + (pass ? 'yes' : 'no') + '">' + (pass ? 'PASS' : 'FAIL') + '</span></div>' +
     '<table class="res-table"><thead><tr><th>判据</th><th>实际</th><th>判定</th></tr></thead><tbody>' +
     crit.map((c) => '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.got) + '</td><td><span class="pill ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '通过' : '未通过') + '</span></td></tr>').join('') +
@@ -7335,14 +8002,14 @@ function mainSteps() {
   const b0s = db.b0 ? db.b0.summary.skipped : 0;
   return [
     { tab: 'kb', title: '候选库', state: n + ' 条记录', done: n > 0 },
-    { tab: 'kb', title: '廉价初筛', state: screened + ' 条有活性', done: screened > 0 },
-    { tab: 'b0', title: 'B0 去重复', state: db.b0 ? '跳过 ' + b0s + ' 条' : '未运行', done: !!db.b0 },
-    { tab: 'a', title: 'A 排序', state: db.a ? '本批 ' + db.a.rows.length + ' 条' : '未运行', done: !!db.a },
-    { tab: 'b1', title: 'B1 预测', state: db.b1 ? 'Q² ' + fmt(db.b1.diag.q2, 2) : '未训练', done: !!db.b1 },
-    { tab: 'b2', title: 'B2 分诊', state: db.b2 ? '确证 ' + db.b2.selected.length + ' 条' : '未运行', done: !!db.b2 },
+    { tab: 'kb', title: '初筛', state: screened + ' 条有活性', done: screened > 0 },
+    { tab: 'b0', title: '去重认新', state: db.b0 ? '跳过 ' + b0s + ' 条' : '未运行', done: !!db.b0 },
+    { tab: 'a', title: '排序挑批', state: db.a ? '本批 ' + db.a.rows.length + ' 条' : '未运行', done: !!db.a },
+    { tab: 'b1', title: '活性预测', state: db.b1 ? 'Q² ' + fmt(db.b1.diag.q2, 2) : '未训练', done: !!db.b1 },
+    { tab: 'b2', title: '送检决策', state: db.b2 ? '确证 ' + db.b2.selected.length + ' 条' : '未运行', done: !!db.b2 },
     { tab: 'b3', title: '昂贵确证', state: confirmed + ' 条已确证', done: confirmed > 0 },
     { tab: 'kb', title: '结果入库', state: confirmed + ' 条回写', done: confirmed > 0 },
-    { tab: 'b3', title: 'B3 校准', state: db.b3 ? '漏检 ' + pct(db.b3.metrics.missRate) : '未校准', done: !!db.b3 },
+    { tab: 'b3', title: '结果校准', state: db.b3 ? '漏检 ' + pct(db.b3.metrics.missRate) : '未校准', done: !!db.b3 },
     { tab: 'a', title: '下一轮', state: db.b3 ? '可启动' : '等待校准', done: false, ready: !!db.b3 }
   ];
 }
@@ -7358,12 +8025,12 @@ function stageSteps() {
 function processSteps() {
   const confirmed = countConfirmed();
   return [
-    { tab: 'b0', num: 'B0', title: '认已知', state: db.b0 ? '跳过 ' + db.b0.summary.skipped : '待运行', done: !!db.b0 },
-    { tab: 'a', num: 'A', title: '定下一批', state: db.a ? 'q=' + db.a.rows.length : '待运行', done: !!db.a },
-    { tab: 'b1', num: 'B1', title: '预测活性', state: db.b1 ? 'Q² ' + fmt(db.b1.diag.q2, 2) : '待训练', done: !!db.b1 },
-    { tab: 'b2', num: 'B2', title: '确证分诊', state: db.b2 ? '选 ' + db.b2.selected.length : '待运行', done: !!db.b2 },
+    { tab: 'b0', num: 'B0', title: '去重认新', state: db.b0 ? '跳过 ' + db.b0.summary.skipped : '待运行', done: !!db.b0 },
+    { tab: 'a', num: 'A', title: '排序挑批', state: db.a ? 'q=' + db.a.rows.length : '待运行', done: !!db.a },
+    { tab: 'b1', num: 'B1', title: '活性预测', state: db.b1 ? 'Q² ' + fmt(db.b1.diag.q2, 2) : '待训练', done: !!db.b1 },
+    { tab: 'b2', num: 'B2', title: '送检决策', state: db.b2 ? '选 ' + db.b2.selected.length : '待运行', done: !!db.b2 },
     { tab: 'b3', num: '✓', title: '独立确证', state: confirmed + ' 条', done: confirmed > 0 },
-    { tab: 'b3', num: 'B3', title: '回写校准', state: db.b3 ? '漏检 ' + pct(db.b3.metrics.missRate) : '待运行', done: !!db.b3 }
+    { tab: 'b3', num: 'B3', title: '结果校准', state: db.b3 ? '漏检 ' + pct(db.b3.metrics.missRate) : '待运行', done: !!db.b3 }
   ];
 }
 function renderFlowMaps() {
@@ -7379,12 +8046,12 @@ function renderFlowMaps() {
   const notice = $('flow-notice');
   if (notice) {
     let msg;
-    if (!db.anchor) msg = '尚未保存目标卡：先写清挖什么、算达标、什么不能碰；没有目标卡不得进入正式筛选。';
-    else if (!db.b0) msg = '目标卡已保存。下一步运行 B0 分层去重复：先认已知，再决定谁值得花钱确证。';
-    else if (!db.b1) msg = 'B0 已完成。下一步训练 B1 并生成 A 的下一批候选；注意 B1 只给排序与不确定度。';
-    else if (!db.b2) msg = 'B1 已完成。下一步运行 B2：在预算内挑出确证子集，并处理漏检风险。';
-    else if (!db.b3) msg = 'B2 已给出确证清单。确证结果回来后运行 B3，核对预测与去重复是否正确。';
-    else msg = 'B3 已校准。先处理漏检与偏差，再登记下一轮预注册；不要直接宣称平台已验证。';
+    if (!db.b0) msg = '下一步：去重认新（B0）——先认出已知重复，再决定谁值得花钱送检。';
+    else if (!db.b1) msg = '去重完成。下一步：活性预测（B1），给每个候选估计活性高低和可信范围。';
+    else if (!db.a) msg = '预测完成。下一步：排序挑批（A），挑出下一批最值得先做的候选。';
+    else if (!db.b2) msg = '下一步：送检决策（B2），在预算内挑出要去确证的候选，并处理漏检风险。';
+    else if (!db.b3) msg = '送检清单已生成。确证结果录回来后运行“结果校准（B3）”，核对预测准不准、去重有没有误伤。';
+    else msg = '本轮流程已跑通。请先按校准建议处理漏检与偏差，再开始下一轮；不要直接宣称平台已验证。';
     notice.textContent = msg;
   }
   const kz = $('flow-kb-kpi');
@@ -8174,6 +8841,8 @@ function switchTab(tab) {
   root.style.scrollBehavior = prevBehavior;
   if (tab === 'kb') renderKB();
   if (tab === 'gov') { renderEvidence(); renderPrereg(); renderGovKPI(); renderGate(); renderHistory(); }
+  if (typeof syncNav === 'function') syncNav(tab);
+  if (typeof renderHomePanel === 'function') renderHomePanel();
 }
 function applyTheme(theme) {
   const t = theme === 'light' ? 'light' : 'dark';
@@ -8188,7 +8857,7 @@ function toggleTheme() {
 }
 let sheetReturnFocus = null;
 function setSheetBackgroundInert(on) {
-  $$('.topbar, #nav, main, #bottom-nav').forEach((el) => { el.inert = on; });
+  $$('.topbar, #nav, #subnav, main, #bottom-nav').forEach((el) => { el.inert = on; });
 }
 function openSheet() {
   const sheet = $('more-sheet');
@@ -8336,7 +9005,7 @@ function renderAll() {
 }
 function initApp() {
   if (!db) db = blankDB();
-  if (!db.ui) db.ui = { theme: 'dark' };
+  if (!db.ui) db.ui = { theme: 'light' };
   if (!Array.isArray(db.candidates) || !db.candidates.length) {
     db.candidates = demoCandidates();
     seedGov(db);
@@ -8352,7 +9021,7 @@ function initApp() {
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', renderObjectiveFields);
   });
   restoreSyncToken();
-  applyTheme(db.ui.theme || 'dark');
+  applyTheme(db.ui.theme || 'light');
   bindUI();
   renderAll();
   applyEndpointDefaults();
@@ -8474,6 +9143,308 @@ function exitFerment() {
 /* ---------------- 19. 启动 ---------------- */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
 else initApp();
+</script>
+<script>
+/* ==========================================================================
+   UX v2 · 通俗导航、首页面板、一键体验、帮助弹窗
+   ========================================================================== */
+(function () {
+  'use strict';
+  const $id = (id) => document.getElementById(id);
+  const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const GROUP_OF = {
+    overview: 'home',
+    flow: 'prep',
+    kb: 'data', biokb: 'data',
+    b0: 'analyze', a: 'analyze', b1: 'analyze', b2: 'analyze', b3: 'analyze',
+    econ: 'more', gov: 'more', report: 'more', docs: 'more'
+  };
+  const GROUP_TITLE = { data: '候选与知识', analyze: '智能分析', more: '决策与报告' };
+  const lastTab = {};
+
+  function syncNav(tab) {
+    const group = GROUP_OF[tab] || 'home';
+    if (GROUP_TITLE[group]) lastTab[group] = tab;
+    document.querySelectorAll('#nav .nav-main-btn').forEach((b) => {
+      const on = b.dataset.group === group;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    const sub = $id('subnav');
+    if (sub) {
+      const hasSub = !!GROUP_TITLE[group];
+      sub.hidden = !hasSub;
+      if (hasSub) {
+        if ($id('subnav-title')) $id('subnav-title').textContent = GROUP_TITLE[group] + '：';
+        sub.querySelectorAll('.sub-group').forEach((g) => { g.hidden = g.dataset.group !== group; });
+        sub.querySelectorAll('.sub-btn').forEach((b) => {
+          const on = b.dataset.tab === tab;
+          b.classList.toggle('active', on);
+          if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        });
+      }
+    }
+    document.querySelectorAll('#bottom-nav button').forEach((b) => {
+      if (b.id === 'more-btn') { b.classList.toggle('active', group === 'more'); return; }
+      const on = b.dataset.group === group;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.body.dataset.tab = tab;
+    document.body.dataset.group = group;
+  }
+  window.syncNav = syncNav;
+
+  document.querySelectorAll('#nav .nav-main-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const group = b.dataset.group;
+      const target = (GROUP_TITLE[group] && lastTab[group]) || b.dataset.go;
+      if (typeof switchTab === 'function') switchTab(target);
+    });
+  });
+  document.querySelectorAll('#subnav .sub-btn').forEach((b) => {
+    b.addEventListener('click', () => { if (typeof switchTab === 'function') switchTab(b.dataset.tab); });
+  });
+
+  /* ---------------- 首页面板：进度引导 + 结果速读 ---------------- */
+  function renderHomePanel() {
+    if (typeof db === 'undefined' || !db) return;
+    const guide = $id('home-guide');
+    const nextBox = $id('home-next');
+    const sum = $id('home-summary');
+    const sentence = $id('home-summary-sentence');
+    if (!guide || !nextBox || !sum || !sentence) return;
+
+    const n = db.candidates.length;
+    const screened = db.candidates.filter((c) => num(c.activity) !== null).length;
+    const confirmed = typeof countConfirmed === 'function' ? countConfirmed() : 0;
+    const formal = db.workflowMode === 'formal';
+
+    const prepDone = !!db.anchor && !!db.method;
+    const dataDone = n > 0;
+    const analyzeDone = !!(db.b2 && db.b3);
+    const analyzeStarted = !!(db.b0 || db.b1 || db.a || db.b2);
+    const reviewDone = !!db.b3;
+
+    const stages = [
+      { key: 'prep', step: formal ? '阶段 1' : '阶段 1 · 可选', title: '说清目标与规则', desc: '写下想找什么、什么算达标，确认检测方法。', tab: 'flow', go: '去准备 →',
+        done: prepDone, state: prepDone ? '已完成' : (formal ? '未开始' : '按需完善') },
+      { key: 'data', step: '阶段 2', title: '整理候选数据', desc: '导入或确认候选清单（示例数据已就绪）。', tab: 'kb', go: '看候选库 →',
+        done: dataDone, state: dataDone ? (n + ' 条就绪') : '还没有数据' },
+      { key: 'analyze', step: '阶段 3', title: '智能分析', desc: '按 ①→⑤ 去重、排序、预测、送检、校准。', tab: db.b2 ? 'b3' : (db.b1 ? 'b2' : (db.b0 ? 'b1' : 'b0')), go: '去分析 →',
+        done: analyzeDone, state: analyzeDone ? '已完成' : (analyzeStarted ? '进行中' : '未开始') },
+      { key: 'review', step: '阶段 4', title: '看结果、出报告', desc: '确证结果录回来后校准，再生成可下载的阶段报告。', tab: reviewDone ? 'report' : 'b3', go: reviewDone ? '看报告 →' : '去校准 →',
+        done: reviewDone, state: reviewDone ? '可出报告' : (analyzeDone ? '待校准' : '未开始') }
+    ];
+
+    let curKey = 'analyze';
+    if (reviewDone) curKey = 'review';
+    else if (analyzeStarted) curKey = 'analyze';
+    else if (formal && !prepDone) curKey = 'prep';
+    else if (!dataDone) curKey = 'data';
+    else if (!prepDone && formal) curKey = 'prep';
+
+    guide.innerHTML = stages.map((s) => {
+      const cls = s.done ? 'done' : (s.key === curKey ? 'cur' : '');
+      const pill = s.done ? '<span class="g-pill ok">' + esc(s.state) + '</span>'
+        : (s.key === curKey ? '<span class="g-pill now">' + esc(s.state) + '</span>' : '<span class="g-pill">' + esc(s.state) + '</span>');
+      return '<div class="g-card ' + cls + '">' +
+        '<div class="gc-top"><span class="gc-step">' + esc(s.step) + '</span>' + pill + '</div>' +
+        '<h4>' + esc(s.title) + '</h4><p>' + esc(s.desc) + '</p>' +
+        '<button type="button" class="gc-go" onclick="switchTab(\'' + s.tab + '\')">' + esc(s.go) + '</button></div>';
+    }).join('');
+
+    let msg = '', cta = '', act = '';
+    const anyResult = !!(db.b0 || db.b1 || db.a || db.b2 || db.b3);
+    if (db.b3) { msg = '本轮流程已经跑通！可以到 <b>阶段报告</b> 生成报告，或按校准建议调整后开始下一轮。'; cta = '去生成报告 →'; act = "switchTab('report')"; }
+    else if (formal && !prepDone) { msg = '正式模式下，先到“开始准备”写下 <b>目标、方法和预注册</b>，再进入分析。'; cta = '去开始准备 →'; act = "switchTab('flow')"; }
+    else if (!n || screened === 0) { msg = '还没有可分析的候选数据：到 <b>候选库</b> 导入一份表格，或直接点“一键体验”用示例数据试一遍（会重置为示例候选）。'; cta = '去候选库 →'; act = "switchTab('kb')"; }
+    else if (!db.b0) {
+      msg = formal ? '下一步：<b>去重认新</b>，先把已经是已知重复的候选挑出来。'
+        : '第一次使用：直接点 <b>“一键体验完整流程”</b>，用示例数据跑一遍（约 3 秒）；想用自己的数据，就先到“候选库”导入表格。';
+      cta = formal ? '去重认新 →' : '先看候选库 →'; act = formal ? "switchTab('b0')" : "switchTab('kb')";
+    }
+    else if (!db.b1) { msg = '下一步：<b>活性预测</b>，让平台估计每个候选的活性高低。'; cta = '去活性预测 →'; act = "switchTab('b1')"; }
+    else if (!db.a) { msg = '下一步：<b>排序挑批</b>，挑出下一批最值得先做的候选。'; cta = '去排序挑批 →'; act = "switchTab('a')"; }
+    else if (!db.b2) { msg = '下一步：<b>送检决策</b>，在预算内决定先送谁去确证。'; cta = '去送检决策 →'; act = "switchTab('b2')"; }
+    else { msg = '下一步：<b>结果校准</b>，用真实结果检查前面的判断，并得到下一轮的调整建议。'; cta = '去结果校准 →'; act = "switchTab('b3')"; }
+
+    const oneClick = formal ? '' : '<button type="button" class="btn-secondary" onclick="runOneClickDemo()">一键跑完整流程</button>';
+    nextBox.innerHTML = '<p>' + msg + '</p><div class="btn-row" style="margin:0">' + oneClick +
+      '<button type="button" class="btn-primary" onclick="' + act + '">' + esc(cta) + '</button></div>';
+
+    const skipped = db.b0 ? db.b0.summary.skipped : null;
+    const batchN = db.a ? db.a.rows.length : null;
+    const selN = db.b2 ? db.b2.selected.length : null;
+    const spent = db.b2 ? db.b2.spent : null;
+    const allCost = db.b2 ? db.b2.rows.length * db.b2.params.cost : null;
+    const saved = (spent !== null && allCost !== null) ? Math.max(0, allCost - spent) : null;
+    const missRate = db.b3 ? db.b3.metrics.missRate : null;
+    const missLimit = db.b3 && db.b3.params ? db.b3.params.miss : 0.05;
+
+    const card = (label, val, unit, desc, cls) =>
+      '<div class="sum-card ' + (cls || '') + '"><div class="sl">' + label + '</div><span class="sv">' + val +
+      (unit ? '<small>' + unit + '</small>' : '') + '</span><div class="sd">' + desc + '</div></div>';
+
+    sum.innerHTML =
+      card('候选总数', n, '条', screened + ' 条已做过初筛', '') +
+      card('认出的已知重复', skipped === null ? '—' : skipped, skipped === null ? '' : '条', skipped === null ? '运行“去重认新”后显示' : '这些不用再花钱确证', skipped === null ? '' : 'good') +
+      card('下一批优先候选', batchN === null ? '—' : batchN, batchN === null ? '' : '条', batchN === null ? '运行“排序挑批”后显示' : '建议先做初筛', batchN === null ? '' : 'accent') +
+      card('建议送检', selN === null ? '未生成' : selN, selN === null ? '' : '条', selN === null ? '运行“送检决策”后显示' : (saved ? '比全部送检约省 ¥' + saved.toLocaleString() : '在预算内挑选'), selN === null ? '' : 'accent') +
+      card('漏检率', missRate === null ? '—' : pct(missRate), '', missRate === null ? '运行“结果校准”后显示' : '真正的新候选被误跳过的比例', missRate === null ? '' : (missRate > missLimit ? 'warn' : 'good'));
+
+    const badge = $id('home-summary-badge');
+    if (badge) {
+      const anyRun = !!(db.b0 || db.b1 || db.a || db.b2 || db.b3);
+      badge.textContent = db.b3 ? '校准完成' : (anyRun ? '分析进行中' : '未开始');
+    }
+
+    let text = '';
+    if (!n || screened === 0) {
+      text = '还没有可分析的候选。先到“候选库”导入或添加数据，或者点上方“一键体验完整流程”用示例数据试一遍。';
+    } else if (!db.b0) {
+      text = '当前共有 <b>' + n + '</b> 条候选，其中 <b>' + screened + '</b> 条做过初筛。还没有开始分析——点上方“一键体验完整流程”，十几秒就能看完整个流程的结果。';
+    } else {
+      const parts = [];
+      parts.push('平台从 <b>' + n + '</b> 条候选里，认出 <b>' + (skipped || 0) + '</b> 条高置信已知并跳过');
+      if (batchN !== null) parts.push((db.a.stop ? '建议停止扩张' : '挑出 <b>' + batchN + '</b> 条下一批优先候选'));
+      if (selN !== null) parts.push('建议送检 <b>' + selN + '</b> 条（预算 ¥' + (spent || 0).toLocaleString() + (saved ? '，比全部送检约省 ¥' + saved.toLocaleString() : '') + '）');
+      if (missRate !== null) parts.push('校准后漏检率 <b>' + pct(missRate) + '</b>' + (missRate > missLimit ? '（超过上限，建议按校准建议调整）' : '（在可接受范围内）'));
+      text = parts.join('；') + '。';
+      if (!db.b3) text += ' 还没做校准——下一步可以完成剩余步骤。';
+      text += formal ? ' 当前为正式模式，结论以预注册和独立确证为准。' : ' 当前为教学演示，结果仅用于理解流程。';
+    }
+    sentence.innerHTML = text;
+  }
+  window.renderHomePanel = renderHomePanel;
+
+  /* ---------------- 一键体验完整流程 ---------------- */
+  let running = false;
+  window.runOneClickDemo = async function () {
+    if (running) return;
+    if (typeof db === 'undefined' || !db) return;
+    if (db.workflowMode === 'formal') {
+      if (typeof toast === 'function') toast('一键体验仅支持教学模式；正式模式请按预注册逐步运行', 'warn');
+      return;
+    }
+    const hasResult = !!(db.b0 || db.b1 || db.a || db.b2 || db.b3);
+    if (hasResult && !window.confirm('一键体验会依次跑完：去重 → 预测 → 排序 → 送检 → 校准，并覆盖本轮的已有分析结果（不会改动候选数据）。继续吗？')) return;
+
+    running = true;
+    const btn = $id('btn-oneclick');
+    const note = $id('oneclick-note');
+    const setNote = (html) => { if (note) note.innerHTML = html; };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const beforeAt = { b0: db.b0 && db.b0.at, b1: db.b1 && db.b1.at, a: db.a && db.a.at, b2: db.b2 && db.b2.at, b3: db.b3 && db.b3.at };
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    const ev = { preventDefault() {} };
+
+    const steps = [
+      { label: '① 去重认新', run: () => runB0(ev), check: () => !!(db.b0 && db.b0.at !== beforeAt.b0),
+        fail: '去重没有完成，请到“去重认新”页查看具体提示。' },
+      { label: '② 活性预测', run: () => {
+          const b1t = $id('b1-threshold');
+          if (b1t && !String(b1t.value).trim()) b1t.value = '60';
+          trainB1(ev);
+        }, check: () => !!(db.b1 && db.b1.at !== beforeAt.b1),
+        fail: '预测没有完成，请到“活性预测”页查看具体提示。' },
+      { label: '③ 排序挑批', run: () => runA(ev), check: () => !!(db.a && db.a.at !== beforeAt.a),
+        fail: '排序没有完成（可能没有可排序的候选，或预测未达可用标准），请到“排序挑批”页查看提示。' },
+      { label: '④ 送检决策', run: () => {
+          const b2t = $id('b2-thr');
+          if (b2t && db.b1 && db.b1.params && db.b1.params.threshold != null) b2t.value = String(db.b1.params.threshold);
+          if ($id('b2-signoff') && !$id('b2-signoff').value.trim()) $id('b2-signoff').value = '教学演示自动签认';
+          runB2(ev);
+        }, check: () => !!(db.b2 && db.b2.at !== beforeAt.b2),
+        fail: '送检清单没有生成，可能预算不足或缺少可送检的候选，请到“送检决策”页查看提示。' },
+      { label: '⑤ 结果校准', run: () => runB3(ev), check: () => !!(db.b3 && db.b3.at !== beforeAt.b3),
+        fail: '校准没有完成：通常是因为还没有合格的确证结果。示例数据可直接运行；若结果被清空，可刷新页面恢复示例数据后再试。' }
+    ];
+
+    let failed = null;
+    let doneCount = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const marks = steps.map((x, j) => (j < i ? '✓ ' : j === i ? '⏳ ' : '○ ')).join('');
+      setNote('<b>正在体验：</b>' + marks + '<br><span style="color:var(--text-secondary)">' + esc(s.label) + ' 进行中…</span>');
+      await sleep(280);
+      let err = '';
+      try { s.run(); } catch (e) { err = e && e.message ? e.message : String(e); }
+      await sleep(200);
+      if (err) { failed = { step: s, err: err }; break; }
+      if (!s.check()) { failed = { step: s, err: '' }; break; }
+      doneCount++;
+    }
+
+    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    running = false;
+    if (failed) {
+      setNote('<span style="color:var(--danger);font-weight:600">体验在第 ' + (doneCount + 1) + ' 步停住了：</span>' + esc(failed.step.fail) + (failed.err ? '（' + esc(failed.err) + '）' : ''));
+      if (typeof toast === 'function') toast('一键体验已停在第 ' + (doneCount + 1) + ' 步', 'warn');
+    } else {
+      setNote('<span style="color:var(--success);font-weight:600">体验完成！</span>5 步都跑通了。下方“一眼看懂当前结果”已经更新，也可以点右侧每个环节查看细节。');
+      if (typeof toast === 'function') toast('一键体验完成：5 个步骤全部跑通');
+    }
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof renderHomePanel === 'function') renderHomePanel();
+  };
+
+  /* ---------------- 帮助弹窗 ---------------- */
+  let helpReturn = null;
+  function helpKeydown(e) {
+    const ov = $id('help-overlay');
+    if (!ov || ov.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeHelp(); return; }
+    if (e.key === 'Tab') {
+      const f = Array.from(ov.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  function openHelp() {
+    const ov = $id('help-overlay');
+    if (!ov) return;
+    helpReturn = document.activeElement;
+    ov.hidden = false;
+    $id('help-close')?.focus();
+    document.addEventListener('keydown', helpKeydown);
+  }
+  function closeHelp() {
+    const ov = $id('help-overlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    document.removeEventListener('keydown', helpKeydown);
+    if (helpReturn && document.contains(helpReturn)) helpReturn.focus();
+    helpReturn = null;
+  }
+  window.openHelp = openHelp;
+  window.closeHelp = closeHelp;
+  $id('help-btn')?.addEventListener('click', openHelp);
+  $id('help-close')?.addEventListener('click', closeHelp);
+  $id('help-cancel')?.addEventListener('click', closeHelp);
+  $id('help-ok')?.addEventListener('click', closeHelp);
+  $id('help-overlay')?.addEventListener('click', (e) => { if (e.target === $id('help-overlay')) closeHelp(); });
+
+  /* ---------------- 顶栏高度自适应（吸顶偏移不遮挡） ---------------- */
+  function syncStickyOffsets() {
+    const tb = document.querySelector('.topbar');
+    if (!tb) return;
+    const h = Math.round(tb.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+  }
+  window.addEventListener('resize', syncStickyOffsets);
+  if (window.ResizeObserver) { const tb = document.querySelector('.topbar'); if (tb) new ResizeObserver(syncStickyOffsets).observe(tb); }
+  syncStickyOffsets();
+
+  /* ---------------- 初始化同步 ---------------- */
+  const active = document.querySelector('main > section.active');
+  if (active) syncNav(active.id);
+  renderHomePanel();
+})();
 </script>
 </body>
 </html>
