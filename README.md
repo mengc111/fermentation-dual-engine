@@ -2,6 +2,13 @@
 
 面向发酵工艺智能开发的微生物资源挖掘平台（v4.0 双模式）。前端为单文件离线应用，后端为可选的轻量同步服务。
 
+## 在线访问
+
+- GitHub Pages：https://mengc111.github.io/fermentation-dual-engine/
+- 备用入口（HTML Preview）：https://htmlpreview.github.io/?https://github.com/mengc111/fermentation-dual-engine/blob/main/index.html
+
+注：在线托管仅提供前端页面，数据保存在浏览器本地；同步后端需自行按下方说明启动。
+
 ## 目录结构
 
 ```
